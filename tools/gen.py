@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Render every app's colors (and the brand's web and editor files) from tokens.toml.
+"""Render every app's colors (and the brand's web and editor files) from tokens.toml,
+and the navigation keys from tools/keys.py.
 
     tools/gen.py           write the generated files under configs/
     tools/gen.py --check   exit 1 if any generated file is out of date
@@ -19,6 +20,7 @@ from string import Template
 from typing import Callable, Mapping
 
 import brand
+import keys
 from tokens import MODES, REPO, Tokens, load
 
 CONFIGS = REPO / "configs"
@@ -100,7 +102,8 @@ def mako(t: Tokens, mode: str) -> str:
 def settings(t: Tokens) -> str:
     """Defaults for a fresh install; install.sh never overwrites an existing one."""
     return json.dumps(
-        {"mode": t.mode, "keyboard": "dvorak-native", "clock24h": False, "wallpaperSeed": 1},
+        {"mode": t.mode, "keyboard": keys.DEFAULT_KEYBOARD, "layout": keys.DEFAULT_LAYOUT,
+         "clock24h": False, "wallpaperSeed": 1},
         indent=2,
     ) + "\n"
 
@@ -111,6 +114,11 @@ OUTPUTS: dict[Path, Callable[[Tokens], str]] = {
     CONFIGS / "hypr" / "colors.lua": hypr,
     CONFIGS / "quickshell" / "Tokens.qml": tokens_qml,
     CONFIGS / "cozy-archive" / "settings.json": settings,
+    # Navigation keys for each keyboard setting (tools/keys.py).
+    CONFIGS / "hypr" / "keys.lua": lambda t: keys.hypr_keys(),
+    CONFIGS / "quickshell" / "Keys.qml": lambda t: keys.keys_qml(),
+    **{REPO / "editors" / "zed" / f"keymap-{k}.json": (lambda t, k=k: keys.zed_keymap(k)) for k in keys.EDITOR_KEYMAPS},
+    **{REPO / "editors" / "vscode" / f"keybindings-{k}.json": (lambda t, k=k: keys.vscode_keybindings(k)) for k in keys.EDITOR_KEYMAPS},
     # Everything else that wears the brand (tools/brand.py).
     REPO / "web" / "brand.css": brand.brand_css,
     REPO / "web" / "theme.js": brand.theme_js,

@@ -110,13 +110,17 @@ PanelWindow {
                         color: Theme.textTertiary
                     }
 
+                    // Letters type, so the vim-position keys need CTRL here:
+                    // CTRL + down/up (Dvorak h/t, QWERTY j/k), or readline's CTRL+N/P.
                     Keys.onPressed: event => {
                         const n = win.matches.length
+                        const ctrl = event.modifiers & Qt.ControlModifier
+                        const dir = ctrl ? Settings.direction(event) : ""
                         if (event.key === Qt.Key_Escape) {
                             Menus.launcherOpen = false
-                        } else if (event.key === Qt.Key_Down || (event.key === Qt.Key_N && event.modifiers & Qt.ControlModifier)) {
+                        } else if (event.key === Qt.Key_Down || dir === "down" || (event.key === Qt.Key_N && ctrl)) {
                             if (n) win.selected = Math.min(n - 1, win.selected + 1)
-                        } else if (event.key === Qt.Key_Up || (event.key === Qt.Key_P && event.modifiers & Qt.ControlModifier)) {
+                        } else if (event.key === Qt.Key_Up || dir === "up" || (event.key === Qt.Key_P && ctrl)) {
                             win.selected = Math.max(0, win.selected - 1)
                         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                             win.launch(win.matches[win.selected])

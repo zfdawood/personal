@@ -7,7 +7,7 @@
 #   ./install.sh --colors-only  redeploy just the generated color files after
 #                               editing tokens.toml (no backups: these files are
 #                               never hand-edited)
-# Your settings (~/.config/cozy-archive/settings.json: keyboard, clock,
+# Your settings (~/.config/cozy-archive/settings.json: keyboard, layout, clock,
 # wallpaper seed) are never overwritten; change them from SUPER+comma. `mode`
 # is the exception: every install sets it from tokens.toml (see sync_mode).
 set -euo pipefail
@@ -21,10 +21,15 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 
 say() { printf '\033[38;2;201;123;61m::\033[0m %s\n' "$*"; }
 
-# The runtime scripts and the tokens the wallpaper is painted from.
+# The runtime scripts, the tokens the wallpaper is painted from, and the editor
+# keymaps apply.py links Zed and VS Code to (one per keyboard).
 install_share() {
-    mkdir -p "$SHARE"
-    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tokens.toml" "$SHARE/"
+    mkdir -p "$SHARE/keymaps"
+    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tools/keys.py" \
+        "$REPO/tokens.toml" "$SHARE/"
+    local f
+    for f in "$REPO"/editors/zed/keymap-*.json; do cp "$f" "$SHARE/keymaps/zed-${f##*/keymap-}"; done
+    for f in "$REPO"/editors/vscode/keybindings-*.json; do cp "$f" "$SHARE/keymaps/vscode-${f##*/keybindings-}"; done
 }
 
 # tokens.toml's `mode` wins on every install: copy it into settings.json so the
@@ -97,6 +102,8 @@ fi
 
 if [[ "${1:-}" == "--colors-only" ]]; then
     while IFS= read -r rel; do
+        [[ "$rel" == configs/* ]] || continue           # web/ and editors/ aren't deployed here
+        rel="${rel#configs/}"
         [[ "$rel" == cozy-archive/* ]] && continue      # settings: never overwrite
         if [[ ! -d "$DEST/$(dirname "$rel")" ]]; then
             say "No $DEST/$(dirname "$rel") — run a full ./install.sh first." >&2

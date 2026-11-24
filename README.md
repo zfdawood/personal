@@ -52,7 +52,44 @@ the horror, minus the clinical grey-and-red.
   workspaces are faded.
 - **Settings menu** (SUPER+comma, or click the clock): day/night, keyboard
   layout, 12/24-hour clock, and "grow new vines". Changes apply at once.
+- **Tiling switch** next to the workspaces: a thumbnail of the current layout
+  (the filled tile is where the next window lands) and its name. Click it for
+  dwindle / master / scrolling / monocle, each with a line on how it tiles,
+  or step through them with SUPER+Tab.
 - **App launcher** (SUPER+Space): type to filter, arrows to choose, Enter to open.
+
+## Keys
+
+Directions sit where vim's h j k l physically are, whatever the keyboard types:
+`h j k l` on QWERTY, `d h t n` on Dvorak. The Keyboard row in the settings menu
+(QWERTY, Dvorak, or a Dvorak keyboard that remaps in firmware) moves them
+everywhere at once: the desktop, its menus, and the Zed and VS Code keymaps.
+One modifier per level, so nothing collides and vim mode is left alone:
+
+| | Desktop (SUPER) | Zed / VS Code (ALT, not in the terminal) |
+|---|---|---|
+| dir | focus the window there | focus the pane there |
+| SHIFT + dir | move the window there | move the tab to the pane there (a new one if none) |
+| CTRL + dir | put the window into the group there | split the tab that way |
+| `[` `]` | tabs in a group | tabs in a pane |
+| F | maximize (SHIFT+F: fullscreen) | maximize the pane |
+| Q | close the window | close the tab |
+| X | flip the split (dwindle, master) | flip the panes (VS Code) |
+
+Also on the desktop: arrows resize, SUPER+U leaves a group, SUPER+SHIFT+Return
+promotes a window to the biggest tile, SUPER+SHIFT+`[` `]` cycles focus, the
+first two keys of the left home row (QWERTY `a s`, Dvorak `a o`) are the screens
+to the left and right (with SHIFT, move the window there), SUPER+1–5 and SUPER+SHIFT+1–5 are workspaces,
+SUPER+Tab steps through the layouts and SUPER+CTRL+R reloads Hyprland. In the
+settings menu and the tiling menu the direction letters work like the arrows;
+in the launcher, CTRL + down/up.
+
+The keys live in `tools/keys.py`; `make` writes `hypr/keys.lua`,
+`quickshell/Keys.qml` and the editor keymaps (`editors/zed/keymap-*.json`,
+`editors/vscode/keybindings-*.json`) from it. `apply.py` links
+`~/.config/zed/keymap.json` and `~/.config/Code/User/keybindings.json` to the
+right one when the keyboard changes, but only if the file isn't there yet or is
+already its link: a keymap you wrote yourself is never replaced.
 
 ## Structure
 
@@ -60,20 +97,22 @@ the horror, minus the clinical grey-and-red.
 tokens.toml         ← every color: swatches → roles (light/dark) → terminal
 templates/          ← mako.config (mako has no include, so it's templated whole)
 tools/              ← gen.py (tokens → configs), contrast.py (contrast + surface checks)
-                       apply.py (settings → running desktop), wallpaper.py
+                       apply.py (settings → running desktop), wallpaper.py,
+                       keys.py (the navigation keys for each keyboard)
 configs/
   quickshell/
     Theme.qml       ← structure (spacing unit, borders, fonts), role names
     Tokens.qml      ← GENERATED light/dark role colors
     Settings.qml    ← settings.json, live; runs apply.py on change
+    Keys.qml        ← GENERATED direction keys per keyboard, layouts
     Card.qml        ← the low-poly card everything is drawn on
     Background.qml  ← the wallpaper layer
     Audio.qml       ← default-sink volume/mute  (singleton)
     Sys.qml         ← cpu + ram from /proc       (singleton)
     shell.qml       ← entry point
-    bar/            ← Bar, Workspaces, Clock, BarMeter
+    bar/            ← Bar, Workspaces, Tiling (+ TilingDiagram), Clock, BarMeter
     menus/          ← Launcher, SettingsPanel
-  hypr/             ← hyprland.lua, colors.lua (GENERATED, both modes)
+  hypr/             ← hyprland.lua, colors.lua (GENERATED, both modes), keys.lua (GENERATED)
   kitty/            ← kitty.conf, colors-{light,dark}.conf (GENERATED)
   mako/             ← config-{light,dark} (GENERATED from templates/mako.config)
   cozy-archive/     ← settings.json defaults (GENERATED; installed once)
@@ -108,6 +147,7 @@ and every code color), and the same tokens always give the same bytes.
 | `web/Brand.elm` | The web palette for both modes and the leaf, for Elm sites |
 | `editors/zed/cozy-archive.json` | Zed theme family: Cozy Archive Day / Night |
 | `editors/vscode/` | VS Code theme extension: Cozy Archive Day / Night |
+| `editors/*/keymap-*.json`, `keybindings-*.json` | QWERTY and Dvorak keymaps, from `tools/keys.py` (see Keys) |
 
 What is computed rather than listed, so every output gets the same answer:
 - **The bevel**: each face is lit by how directly it faces the top-left light (Lambert's

@@ -1,6 +1,7 @@
 {
   "mode": "light",
   "keyboard": "dvorak-native",
+  "layout": "dwindle",
   "clock24h": false,
   "wallpaperSeed": 1
 }

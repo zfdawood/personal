@@ -5,7 +5,7 @@ import ".."
 
 // SUPER+comma (or click the clock): the desktop's settings on a low-poly card.
 // Up/Down picks a row, Left/Right changes it, Enter presses a button, Esc
-// closes. Every change is saved and applied at once (Settings.qml → apply.py).
+// closes. The vim-position letters work as well as the arrows (Settings.direction). Every change is saved and applied at once (Settings.qml → apply.py).
 PanelWindow {
     id: win
     visible: Menus.settingsOpen
@@ -54,11 +54,12 @@ PanelWindow {
         focus: true
         Keys.onPressed: event => {
             const r = win.settingRows[win.focusRow]
+            const dir = event.modifiers & ~Qt.KeypadModifier ? "" : Settings.direction(event)
             if (event.key === Qt.Key_Escape) Menus.settingsOpen = false
-            else if (event.key === Qt.Key_Down) win.focusRow = Math.min(win.settingRows.length - 1, win.focusRow + 1)
-            else if (event.key === Qt.Key_Up) win.focusRow = Math.max(0, win.focusRow - 1)
-            else if (event.key === Qt.Key_Left) win.step(win.focusRow, -1)
-            else if (event.key === Qt.Key_Right) win.step(win.focusRow, 1)
+            else if (dir === "down") win.focusRow = Math.min(win.settingRows.length - 1, win.focusRow + 1)
+            else if (dir === "up") win.focusRow = Math.max(0, win.focusRow - 1)
+            else if (dir === "left") win.step(win.focusRow, -1)
+            else if (dir === "right") win.step(win.focusRow, 1)
             else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && r.act) r.act()
             else return
             event.accepted = true
@@ -168,7 +169,7 @@ PanelWindow {
                 height: 7 * Theme.unit
                 leftPadding: 2 * Theme.unit
                 verticalAlignment: Text.AlignVCenter
-                text: "Arrow keys change settings. Esc closes."
+                text: "Arrows or " + Object.values(Settings.dirKeys).join(" ") + " change settings. Esc closes."
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize
                 color: Theme.textSecondary

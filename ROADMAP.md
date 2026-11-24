@@ -95,7 +95,12 @@ Rough edges that become annoying within a week.
 ## Done
 
 - [x] Hyprland: square, 2px amber borders, no blur/shadow, crisp animations,
-      vim-position focus (QWERTY / Dvorak / firmware-Dvorak switch in hyprland.lua) + arrows, workspaces 1–5
+      workspaces 1–5
+- [~] Vim-position keys (QWERTY / Dvorak / firmware-Dvorak, one setting) for
+      focus, move, group, monitors; arrows resize; the same keys with ALT in
+      the Zed and VS Code keymaps (`tools/keys.py`). Not yet tried in a live session
+- [~] Tiling switch in the bar (dwindle / master / scrolling / monocle) with
+      SUPER+Tab. Not yet tried in a live session
 - [x] Quickshell bar: workspaces, clock, CPU/RAM/volume meters, status dot
 - [x] kitty, mako themed
 - [x] Design tokens: `tokens.toml` → Quickshell, Hyprland, kitty, mako

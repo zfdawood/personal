@@ -6,7 +6,8 @@ import ".."
 // One bar per screen: a parchment card lying on the desk, like the windows
 // below it — same cut corners, same bevel lit from the top left, same hard
 // shadow, same 8px gap. Click the clock for settings.
-// Left: workspaces. Center: date and time. Right: cpu / ram / vol meters.
+// Left: workspaces, then the tiling layout (click it to switch).
+// Center: date and time. Right: cpu / ram / vol meters.
 Scope {
     Variants {
         model: Quickshell.screens
@@ -49,10 +50,20 @@ Scope {
                     anchors.leftMargin: Theme.padX - Theme.borderWidth   // Card already insets the border
                     anchors.rightMargin: Theme.padX - Theme.borderWidth
 
-                    Workspaces {
+                    Row {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        screenName: bar.screen.name
+                        spacing: Theme.groupGap
+
+                        Workspaces {
+                            anchors.verticalCenter: parent.verticalCenter
+                            screenName: bar.screen.name
+                        }
+                        Tiling {
+                            anchors.verticalCenter: parent.verticalCenter
+                            barWindow: bar
+                            menuY: Theme.gap + Theme.barHeight + Theme.gap   // one gap below the card
+                        }
                     }
 
                     Clock {

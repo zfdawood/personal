@@ -1,0 +1,108 @@
+// GENERATED from tools/keys.py by tools/gen.py: edit keys.py, then run `make`.
+// Zed keymap for a DVORAK keyboard. ~/.config/zed/keymap.json links here;
+// apply.py switches the link when the keyboard setting changes (SUPER+comma).
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "alt-d": "workspace::ActivatePaneLeft",
+      "alt-h": "workspace::ActivatePaneDown",
+      "alt-t": "workspace::ActivatePaneUp",
+      "alt-n": "workspace::ActivatePaneRight",
+      "alt-shift-d": [
+        "workspace::MoveItemToPaneInDirection",
+        {
+          "direction": "left"
+        }
+      ],
+      "alt-shift-h": [
+        "workspace::MoveItemToPaneInDirection",
+        {
+          "direction": "down"
+        }
+      ],
+      "alt-shift-t": [
+        "workspace::MoveItemToPaneInDirection",
+        {
+          "direction": "up"
+        }
+      ],
+      "alt-shift-n": [
+        "workspace::MoveItemToPaneInDirection",
+        {
+          "direction": "right"
+        }
+      ],
+      "ctrl-alt-d": "pane::SplitLeft",
+      "ctrl-alt-h": "pane::SplitDown",
+      "ctrl-alt-t": "pane::SplitUp",
+      "ctrl-alt-n": "pane::SplitRight",
+      "alt-[": "pane::ActivatePreviousItem",
+      "alt-]": "pane::ActivateNextItem",
+      "alt-f": "workspace::ToggleZoom",
+      "alt-q": "pane::CloseActiveItem"
+    }
+  },
+  {
+    "context": "Editor",
+    "bindings": {
+      "alt-d": "workspace::ActivatePaneLeft",
+      "alt-h": "workspace::ActivatePaneDown",
+      "alt-t": "workspace::ActivatePaneUp",
+      "alt-n": "workspace::ActivatePaneRight",
+      "alt-shift-d": [
+        "workspace::MoveItemToPaneInDirection",
+        {
+          "direction": "left"
+        }
+      ],
+      "alt-shift-h": [
+        "workspace::MoveItemToPaneInDirection",
+        {
+          "direction": "down"
+        }
+      ],
+      "alt-shift-t": [
+        "workspace::MoveItemToPaneInDirection",
+        {
+          "direction": "up"
+        }
+      ],
+      "alt-shift-n": [
+        "workspace::MoveItemToPaneInDirection",
+        {
+          "direction": "right"
+        }
+      ],
+      "ctrl-alt-d": "pane::SplitLeft",
+      "ctrl-alt-h": "pane::SplitDown",
+      "ctrl-alt-t": "pane::SplitUp",
+      "ctrl-alt-n": "pane::SplitRight",
+      "alt-[": "pane::ActivatePreviousItem",
+      "alt-]": "pane::ActivateNextItem",
+      "alt-f": "workspace::ToggleZoom",
+      "alt-q": "pane::CloseActiveItem"
+    }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "alt-d": null,
+      "alt-h": null,
+      "alt-t": null,
+      "alt-n": null,
+      "alt-shift-d": null,
+      "alt-shift-h": null,
+      "alt-shift-t": null,
+      "alt-shift-n": null,
+      "ctrl-alt-d": null,
+      "ctrl-alt-h": null,
+      "ctrl-alt-t": null,
+      "ctrl-alt-n": null,
+      "alt-[": null,
+      "alt-]": null,
+      "alt-f": null,
+      "alt-q": null
+    }
+  }
+]

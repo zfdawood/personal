@@ -16,22 +16,25 @@ local mode = settings.mode == "dark" and "dark" or "light"
 -- Palette (both modes) — generated from tokens.toml.
 local c = require("./colors.lua")[mode]
 
--- ── Keyboard ────────────────────────────────────────────────────────────────
--- Sets the typing layout and the focus keys, which sit where vim's h/j/k/l
--- physically are (qwerty H J K L, dvorak D H T N):
+-- ── Keyboard and layout ─────────────────────────────────────────────────────
+-- The keyboard setting sets the typing layout and the direction keys, which
+-- sit where vim's h/j/k/l physically are (qwerty H J K L, dvorak D H T N):
 --   "qwerty"         a plain keyboard, typing QWERTY
 --   "dvorak"         a plain keyboard; Hyprland remaps it to Dvorak
 --   "dvorak-native"  the keyboard itself sends Dvorak (QMK/ZMK firmware), so
---                    Hyprland must NOT remap it again; Dvorak focus keys only
+--                    Hyprland must NOT remap it again; Dvorak keys only
+-- Both tables come from tools/keys.py, which also writes the Zed and VS Code
+-- keymaps, so the editors use the same four keys (with ALT) as the desktop.
+local keys = require("./keys.lua")
 local keyboard = settings.keyboard or "dvorak-native"
-
-local layouts = {
-    ["qwerty"]        = { variant = "",       left = "H", down = "J", up = "K", right = "L" },
-    ["dvorak"]        = { variant = "dvorak", left = "D", down = "H", up = "T", right = "N" },
-    ["dvorak-native"] = { variant = "",       left = "D", down = "H", up = "T", right = "N" },
-}
-local kb = assert(layouts[keyboard],
+local kb = assert(keys.keyboards[keyboard],
     "keyboard must be \"qwerty\", \"dvorak\" or \"dvorak-native\"")
+
+-- The tiling layout, picked from the bar (click its name) or SUPER+Tab.
+local layout = "dwindle"
+for _, l in ipairs(keys.layouts) do
+    if settings.layout == l then layout = l end
+end
 
 -- ── Monitors ────────────────────────────────────────────────────────────────
 -- `preferred` auto-detects; for a real machine add one per output, e.g.
@@ -73,7 +76,7 @@ hl.config({
             active_border   = faceted(c.rgb.focusBorder, c.rgb.focusBorderShade),
             inactive_border = faceted(c.rgb.highlight,   c.rgb.shadow),
         },
-        layout           = "dwindle",
+        layout           = layout,
         resize_on_border = true,
     },
 
@@ -100,7 +103,7 @@ hl.config({
     animations = { enabled = true },
 
     dwindle = {
-        preserve_split = true,
+        preserve_split = true,   -- needed for togglesplit (SUPER+X)
     },
 
     misc = {
@@ -126,31 +129,85 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "crisp",
 hl.animation({ leaf = "border",     enabled = true, speed = 4, bezier = "crisp" })
 
 -- ── Keybinds ────────────────────────────────────────────────────────────────
+-- The direction keys (kb.left …) follow the keyboard setting; everything else
+-- is the same letter on every keyboard. The modifier says what moves:
+--   SUPER + dir           focus the window there
+--   SUPER + SHIFT + dir   move this window there
+--   SUPER + CTRL + dir    put this window into the group there (tabs in one tile)
+--   SUPER + arrows        resize
 local mod  = "SUPER"
 local term = "kitty"
 local function key(k) return mod .. " + " .. k end
+local dirs = {
+    { kb.left, "left" }, { kb.down, "down" }, { kb.up, "up" }, { kb.right, "right" },
+}
 
 hl.bind(key("Return"), hl.dsp.exec_cmd(term))
 hl.bind(key("Q"),      hl.dsp.window.close())
 hl.bind(key("M"),      hl.dsp.exit())
 hl.bind(key("E"),      hl.dsp.exec_cmd("nautilus"))
 hl.bind(key("V"),      hl.dsp.window.float({ action = "toggle" }))
-hl.bind(key("F"),      hl.dsp.window.fullscreen())
 hl.bind(key("Space"),  hl.dsp.exec_cmd("quickshell ipc call launcher toggle"))
 hl.bind(key("comma"),  hl.dsp.exec_cmd("quickshell ipc call settings toggle"))
+hl.bind(key("CTRL + R"), hl.dsp.reload_config())
 
--- Focus (vim positions for the chosen keyboard, + arrows)
-for _, pair in ipairs({
-    { kb.left, "left" }, { kb.down, "down" }, { kb.up, "up" }, { kb.right, "right" },
-    { "left", "left" }, { "right", "right" }, { "up", "up" }, { "down", "down" },
-}) do
-    hl.bind(key(pair[1]), hl.dsp.focus({ direction = pair[2] }))
+-- One window fills the screen but keeps the bar (like a monocle), or truly fullscreen.
+hl.bind(key("F"),         hl.dsp.window.fullscreen({ mode = "maximized" }))
+hl.bind(key("SHIFT + F"), hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+
+-- Focus, move, group
+for _, d in ipairs(dirs) do
+    hl.bind(key(d[1]),              hl.dsp.focus({ direction = d[2] }))
+    hl.bind(key("SHIFT + " .. d[1]), hl.dsp.window.move({ direction = d[2] }))
+    hl.bind(key("CTRL + " .. d[1]),  hl.dsp.window.move({ into_group = d[2] }))
+end
+hl.bind(key("U"),             hl.dsp.window.move({ out_of_group = true }))   -- ungroup
+hl.bind(key("bracketleft"),   hl.dsp.group.prev())                           -- tabs in a group
+hl.bind(key("bracketright"),  hl.dsp.group.next())
+
+-- Resize (arrows): right/up grow, left/down shrink.
+for _, r in ipairs({ { "right", 40, 0 }, { "left", -40, 0 }, { "up", 0, 40 }, { "down", 0, -40 } }) do
+    hl.bind(key(r[1]), hl.dsp.window.resize({ x = r[2], y = r[3], relative = true }), { repeating = true })
 end
 
--- Workspaces 1–5 (match the bar's numbered squares)
+-- Monitors: the first two keys of the left home row are the screen to the
+-- left and the screen to the right (qwerty A S, dvorak A O).
+hl.bind(key(kb.monitorLeft),             hl.dsp.focus({ monitor = "l" }))
+hl.bind(key(kb.monitorRight),            hl.dsp.focus({ monitor = "r" }))
+hl.bind(key("SHIFT + " .. kb.monitorLeft),  hl.dsp.window.move({ monitor = "l" }))
+hl.bind(key("SHIFT + " .. kb.monitorRight), hl.dsp.window.move({ monitor = "r" }))
+
+-- Workspaces 1–5 (match the bar's numerals)
 for i = 1, 5 do
     hl.bind(key(i),              hl.dsp.focus({ workspace = i }))
     hl.bind(key("SHIFT + " .. i), hl.dsp.window.move({ workspace = i }))
+end
+
+-- Layout: SUPER+Tab goes through them (the bar shows which one, and how it
+-- tiles). Quickshell owns the setting, so the key asks it; apply.py then
+-- writes settings.lua and reloads this file.
+hl.bind(key("Tab"),         hl.dsp.exec_cmd("quickshell ipc call layout next"))
+hl.bind(key("SHIFT + Tab"), hl.dsp.exec_cmd("quickshell ipc call layout prev"))
+
+-- What each layout does with the same three keys:
+--   SUPER + SHIFT + Return   promote: this window takes the biggest tile
+--   SUPER + X                flip: turn the split / the stack around
+--   SUPER + SHIFT + [ ]      cycle focus (monocle shows one window at a time)
+local per_layout = {
+    dwindle   = { promote = "movetoroot", flip = "togglesplit" },
+    master    = { promote = "swapwithmaster master", flip = "orientationnext" },
+    scrolling = { promote = "promote" },
+    monocle   = { prev = "cycleprev", next = "cyclenext" },
+}
+local here = per_layout[layout]
+if here.promote then hl.bind(key("SHIFT + Return"), hl.dsp.layout(here.promote)) end
+if here.flip    then hl.bind(key("X"),              hl.dsp.layout(here.flip)) end
+if here.prev then
+    hl.bind(key("SHIFT + bracketleft"),  hl.dsp.layout(here.prev))
+    hl.bind(key("SHIFT + bracketright"), hl.dsp.layout(here.next))
+else
+    hl.bind(key("SHIFT + bracketleft"),  hl.dsp.window.cycle_next({ next = false }))
+    hl.bind(key("SHIFT + bracketright"), hl.dsp.window.cycle_next({ next = true }))
 end
 
 -- Mouse drag move/resize

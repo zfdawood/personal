@@ -1,0 +1,90 @@
+// GENERATED from tools/keys.py by tools/gen.py: edit keys.py, then run `make`.
+// VS Code keybindings for a QWERTY keyboard. ~/.config/Code/User/keybindings.json
+// links here; apply.py switches the link when the keyboard setting changes (SUPER+comma).
+[
+  {
+    "key": "alt+h",
+    "command": "workbench.action.focusLeftGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+j",
+    "command": "workbench.action.focusBelowGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+k",
+    "command": "workbench.action.focusAboveGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+l",
+    "command": "workbench.action.focusRightGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+shift+h",
+    "command": "workbench.action.moveEditorToLeftGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+shift+j",
+    "command": "workbench.action.moveEditorToBelowGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+shift+k",
+    "command": "workbench.action.moveEditorToAboveGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+shift+l",
+    "command": "workbench.action.moveEditorToRightGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "ctrl+alt+h",
+    "command": "workbench.action.splitEditorLeft",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "ctrl+alt+j",
+    "command": "workbench.action.splitEditorDown",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "ctrl+alt+k",
+    "command": "workbench.action.splitEditorUp",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "ctrl+alt+l",
+    "command": "workbench.action.splitEditorRight",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+[",
+    "command": "workbench.action.previousEditorInGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+]",
+    "command": "workbench.action.nextEditorInGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+f",
+    "command": "workbench.action.toggleMaximizeEditorGroup",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+q",
+    "command": "workbench.action.closeActiveEditor",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+x",
+    "command": "workbench.action.toggleEditorGroupLayout",
+    "when": "!terminalFocus"
+  }
+]
