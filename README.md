@@ -189,11 +189,27 @@ Hand-written, and read only through generated variables: `templates/web/componen
 
 Hyprland (≥0.57, which reads only the Lua config), Quickshell (>0.3.0),
 kitty, mako, Python 3.11+ (stdlib only: wallpaper and settings). On Arch, all
-from the official repos: `sudo pacman -S hyprland quickshell kitty mako python yazi file hypridle greetd`.
+from the official repos (`setup.sh` installs them all): `sudo pacman -S hyprland quickshell kitty mako python yazi file hypridle greetd`,
+plus `plocate xdg-utils pipewire-pulse` for file search and live captions.
 yazi is bound to `SUPER+E`. `make fonts`
 fetches the brand's fonts (JetBrains Mono, Newsreader, Kalam, Archivo).
 
 ## Install
+
+On Arch (real hardware or a VM), from a clone, as your normal user:
+
+```sh
+git clone <this repo> ~/cozy-archive && cd ~/cozy-archive
+./setup.sh                  # --no-captions / --no-greeter to skip either
+```
+
+`setup.sh` installs the packages, builds plocate's file index (and enables its
+daily refresh), then runs `make install`, `make captions` and `make greeter`, so
+the next boot opens on the login card. It installs from the clone and the color
+picker edits the clone's `tokens.toml`, so keep the clone where it is. After a
+`git pull`, `make install` is usually enough.
+
+Without `setup.sh`, the pieces are:
 
 ```sh
 ./install.sh
