@@ -209,6 +209,13 @@ the next boot opens on the login card. It installs from the clone and the color
 picker edits the clone's `tokens.toml`, so keep the clone where it is. After a
 `git pull`, `make install` is usually enough.
 
+Both are safe to re-run. Each install backs up the config folders it replaces,
+keeping the oldest backup (your config from before Cozy Archive) and the three
+newest. The caption model and sherpa-onnx are pinned in `install.sh`, so they
+change only when the repo does, and an interrupted download is cleaned up. The
+one setting a re-run resets is day/night, which goes back to `tokens.toml`'s
+`mode` (see Day / night).
+
 Without `setup.sh`, the pieces are:
 
 ```sh

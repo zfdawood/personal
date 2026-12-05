@@ -199,7 +199,11 @@ EOF
 # model, in ~/.local/share/cozy-archive/captions. Kept out of a full install for
 # its size. Re-running skips what's already there. The model is NVIDIA's
 # Nemotron streaming 0.6B, int8 (see captions.py for why this one).
+# Both pinned, so a re-run changes captions only when the repo does. Changing
+# CAPTIONS_MODEL makes the next run replace the installed model (model/.name
+# records which one it is); the sherpa-onnx pin is the version benchmarked.
 CAPTIONS_MODEL=sherpa-onnx-nemotron-speech-streaming-en-0.6b-int8-2026-01-14
+CAPTIONS_SHERPA=2.0.3
 install_captions() {
     local dir="$SHARE/captions"
     install_share
@@ -211,17 +215,23 @@ install_captions() {
         say "Making a Python venv for captions"
         python3 -m venv "$dir/venv"
     fi
-    say "Installing sherpa-onnx"
-    "$dir/venv/bin/pip" install --quiet --upgrade sherpa-onnx numpy
-    if [[ ! -f "$dir/model/tokens.txt" ]]; then
-        say "Downloading the speech model (~650 MB)"
-        local tmp; tmp="$(mktemp -d "$dir/.model-XXXXXX")"
+    say "Installing sherpa-onnx $CAPTIONS_SHERPA"
+    "$dir/venv/bin/pip" install --quiet "sherpa-onnx==$CAPTIONS_SHERPA" numpy
+    # Partial downloads from an interrupted run (this run cleans up its own).
+    rm -rf "$dir"/.model-*
+    local have; have="$(cat "$dir/model/.name" 2>/dev/null || true)"
+    if [[ "$have" != "$CAPTIONS_MODEL" || ! -f "$dir/model/tokens.txt" ]]; then
+        if [[ -n "$have" ]]; then say "Replacing the speech model ($have → $CAPTIONS_MODEL, ~650 MB)"
+        else say "Downloading the speech model (~650 MB)"; fi
+        # Global, not local: the EXIT trap runs after this function has returned.
+        CAPTIONS_TMP="$(mktemp -d "$dir/.model-XXXXXX")"
+        trap 'rm -rf "${CAPTIONS_TMP:-}"' EXIT
         curl -fL --progress-bar \
             "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$CAPTIONS_MODEL.tar.bz2" \
-            | tar xj -C "$tmp"
+            | tar xj -C "$CAPTIONS_TMP"
+        printf '%s\n' "$CAPTIONS_MODEL" > "$CAPTIONS_TMP/$CAPTIONS_MODEL/.name"
         rm -rf "$dir/model"
-        mv "$tmp/$CAPTIONS_MODEL" "$dir/model"
-        rm -rf "$tmp"
+        mv "$CAPTIONS_TMP/$CAPTIONS_MODEL" "$dir/model"
     fi
     say "Captions installed. SUPER+C turns them on; SUPER+SHIFT+C picks computer / room / both."
 }
@@ -281,12 +291,31 @@ if ((${#missing[@]})); then
 fi
 
 # ── Deploy each config dir, with backup ─────────────────────────────────────
+# Every install backs up what it replaces, so re-runs would pile up backups.
+# Keep the oldest of each (what was there before Cozy Archive, if anything)
+# and the newest KEEP_BACKUPS; the ones in between are removed. Only names
+# this script makes (<dir>.bak-YYYYMMDD-HHMMSS) are ever touched.
+KEEP_BACKUPS=3
+prune_backups() {
+    local target="$1" b
+    local -a all=()
+    # The glob expands in name order, which for these stamps is time order.
+    for b in "$target".bak-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]; do
+        [[ -e "$b" || -L "$b" ]] && all+=("$b")
+    done
+    local drop=$(( ${#all[@]} - KEEP_BACKUPS - 1 ))
+    (( drop > 0 )) || return 0
+    for b in "${all[@]:1:drop}"; do rm -rf -- "$b"; done   # a symlink: just the link
+    say "Removed $drop old backups of $target (kept the first and the newest $KEEP_BACKUPS)"
+}
+
 for dir in hypr quickshell kitty mako yazi; do
     target="$DEST/$dir"
     # Symlinks (e.g. stow-managed dotfiles) are moved aside too, not deleted.
     if [[ -e "$target" || -L "$target" ]]; then
         say "Backing up existing $target -> $target.bak-$STAMP"
         mv "$target" "$target.bak-$STAMP"
+        prune_backups "$target"
     fi
     mkdir -p "$DEST"
     say "Installing $dir"
