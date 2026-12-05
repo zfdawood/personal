@@ -136,7 +136,6 @@ ShellRoot {
                 isError: root.isError
                 busy: root.busy
                 buffer: root.buffer
-                hint: "Enter logs in. Tab moves between fields."
                 onBufferEdited: text => root.buffer = text
                 onUserEdited: name => root.user = name
                 onSubmitted: root.submit()

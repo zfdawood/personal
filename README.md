@@ -53,20 +53,22 @@ the horror, minus the clinical grey-and-red.
   ends in a 1px mark in the primary ink, where the level is read.
 - **Workspaces as numerals**, with a solid bar under the active one; empty
   workspaces are faded.
-- **Settings menu** (SUPER+comma, or click the clock): day/night, keyboard
-  layout, 12/24-hour clock, and "grow new vines". Changes apply at once.
-- **Day ↔ night** in one step: SUPER+period, or click the `day`/`night` word
-  in the bar.
+- **One settings menu** (SUPER+comma, or click the clock): day/night,
+  keyboard layout, 12/24-hour clock, "grow new vines", colors; then the
+  session and power buttons (lock, log out, suspend, hibernate, restart, shut
+  down; SUPER+M opens the menu there); then Wi-Fi and Bluetooth (SUPER+W opens
+  it there). Up/Down through every row, Left/Right to change a setting or pick
+  a button, Enter to press it, Tab between sections, Esc to close. Changes
+  apply at once.
+  - Wi-Fi lists networks with their signal; a new secured one gets a password
+    field under it. Enterprise Wi-Fi (username and password) is left to `nmtui`.
+  - Bluetooth lists paired and nearby devices to pair, connect and forget (F),
+    with battery level where the device reports it.
+- **Day ↔ night** in one step: SUPER+period.
 - **A lighter paper for what opens on top.** The launcher, menus, panels and
   caption strip are `bgRaised`: one step (OKLab ΔL ≥ 0.05, checked) lighter
   than the papers, with their own lit lip, so they read as lying over the
   windows. Every ink used on them is checked against it too.
-- **Power menu** (SUPER+M, or `power` in the bar): lock, suspend, hibernate,
-  log out, restart, shut down. Arrow keys or the underlined letter. See Power.
-- **Connections** (SUPER+W, or Settings → Connections): Wi-Fi networks with
-  a password field for new ones, and Bluetooth devices to pair, connect and
-  forget, with battery level where the device reports it. Enterprise Wi-Fi
-  (username and password) is left to `nmtui`.
 - **Search** (tap SUPER, or SUPER+Space): apps first, then files under `~`
   from plocate's index (hidden paths skipped; refreshed daily, so today's
   files may be missing). Type to filter, arrows to choose, Enter to open,
@@ -87,7 +89,10 @@ the horror, minus the clinical grey-and-red.
   swatch or role takes part in is shown live, before → after, by
   `contrast.py`'s own rules; Enter rewrites that one line of `tokens.toml`,
   regenerates and redeploys. A save that fails a check asks twice. The
-  **Alpha** tab sets `[structure] alpha`.
+  **Alpha** tab sets `[structure] alpha`. Keys: Up/Down choose, Right edits,
+  Tab switches tabs; on a swatch Up/Down picks L / C / h / hex and Left/Right
+  adjusts (Shift: bigger steps); on a role Left/Right picks the swatch; Enter
+  saves, Esc undoes or closes.
 - **See-through, if you want it** (`[structure] alpha`, 0.5–1): kitty (and
   yazi inside it), Zed, and the bar's face (its bevel stays solid). VS Code has
   no window transparency, so it stays opaque. Below 1, every text check on
@@ -141,7 +146,7 @@ menu's day/night.)
 
 - **Suspend** works out of the box. hypridle locks the screen first.
 - **Hibernate** needs swap at least as big as your RAM, which a default Arch
-  install doesn't have. Until there is, the power menu shows Hibernate dimmed
+  install doesn't have. Until there is, Settings shows Hibernate dimmed
   and says why. To set it up (a 16 GB machine shown; match your RAM):
 
   ```sh

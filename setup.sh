@@ -79,6 +79,6 @@ $( if ((greeter)); then
   │  SUPER+comma = settings    SUPER+Q = close window      │
   │  SUPER+E = files (yazi)    SUPER+L = lock              │
   │  SUPER+C = live captions   SUPER+SHIFT+C = source      │
-  │  SUPER+period = day/night                              │
+  │  SUPER+period = day/night  SUPER+M = power, W = Wi-Fi  │
   └────────────────────────────────────────────────────────┘
 EOF

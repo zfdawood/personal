@@ -161,7 +161,9 @@ PY
 vt = 1
 
 [default_session]
-command = "Hyprland --config /etc/greetd/cozy-archive.lua"
+# Through start-hyprland (Hyprland's launcher and crash watchdog), which newer
+# Hyprland expects and warns without; arguments after -- go to Hyprland.
+command = "start-hyprland -- --config /etc/greetd/cozy-archive.lua"
 user = "greeter"
 EOF
 

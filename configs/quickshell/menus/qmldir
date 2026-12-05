@@ -2,5 +2,3 @@ module menus
 Launcher 1.0 Launcher.qml
 SettingsPanel 1.0 SettingsPanel.qml
 ColorPanel 1.0 ColorPanel.qml
-PowerMenu 1.0 PowerMenu.qml
-ConnectionsPanel 1.0 ConnectionsPanel.qml

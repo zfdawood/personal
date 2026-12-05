@@ -10,8 +10,8 @@ Singleton {
     id: root
     property bool launcherOpen: false
     property bool settingsOpen: false
-    property bool powerOpen: false
-    property bool connectionsOpen: false
+    // Where the settings card opens: "" (the top), "power" or "wifi".
+    property string settingsAt: ""
     // Survives Quickshell's reload: saving a color rewrites Tokens.qml, which
     // reloads the shell, and the picker should still be open afterwards.
     property alias colorsOpen: persist.colorsOpen
@@ -26,14 +26,19 @@ Singleton {
     function only(name) {
         const was = root[name]
         launcherOpen = false; settingsOpen = false; colorsOpen = false
-        powerOpen = false; connectionsOpen = false
         root[name] = !was
     }
     function toggleLauncher() { only("launcherOpen") }
-    function toggleSettings() { only("settingsOpen") }
+    function toggleSettings() { settingsAt = ""; only("settingsOpen") }
     function toggleColors() { only("colorsOpen") }
-    function togglePower() { only("powerOpen") }
-    function toggleConnections() { only("connectionsOpen") }
+    // SUPER+M / SUPER+W: the settings card, opened at the power rows or Wi-Fi.
+    function openSettingsAt(where) {
+        if (settingsOpen && settingsAt === where) { settingsOpen = false; return }
+        launcherOpen = false; colorsOpen = false
+        settingsOpen = false              // reopen, so the card jumps to the row
+        settingsAt = where
+        settingsOpen = true
+    }
 
     IpcHandler {
         target: "launcher"
@@ -42,17 +47,11 @@ Singleton {
     IpcHandler {
         target: "settings"
         function toggle(): void { root.toggleSettings() }
+        function power(): void { root.openSettingsAt("power") }
+        function wifi(): void { root.openSettingsAt("wifi") }
     }
     IpcHandler {
         target: "colors"
         function toggle(): void { root.toggleColors() }
-    }
-    IpcHandler {
-        target: "power"
-        function toggle(): void { root.togglePower() }
-    }
-    IpcHandler {
-        target: "connections"
-        function toggle(): void { root.toggleConnections() }
     }
 }

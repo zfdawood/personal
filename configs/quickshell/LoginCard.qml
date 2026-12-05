@@ -29,7 +29,6 @@ Card {
     property bool isError: false
     property bool busy: false
     property string buffer: ""
-    property string hint: "Enter unlocks. Esc clears."
 
     signal submitted()
     signal bufferEdited(string text)
@@ -43,11 +42,12 @@ Card {
           + 18 * Theme.unit                 // the time and date, pencilled in
           + 2 * rowHeight                   // user, answer
           + 7 * Theme.unit                  // message
-          + 7 * Theme.unit                  // hint
 
     function focusAnswer() { answer.forceActiveFocus() }
     function focusUser() { if (userEditable) userInput.forceActiveFocus(); else focusAnswer() }
 
+    // Labels are lowercase, like the bar's: "user", "password". Prompts from
+    // PAM or greetd ("Password") are lowercased here too.
     component Label: Text {
         x: 2 * Theme.unit
         anchors.verticalCenter: parent.verticalCenter
@@ -85,7 +85,7 @@ Card {
         Item {
             width: parent.width
             height: card.rowHeight
-            Label { text: "User" }
+            Label { text: "user" }
             Text {
                 visible: !card.userEditable
                 x: card.labelWidth + 2 * Theme.unit
@@ -130,7 +130,7 @@ Card {
         Item {
             width: parent.width
             height: card.rowHeight
-            Label { text: card.prompt }
+            Label { text: card.prompt.toLowerCase() }
             Slot {
                 x: card.labelWidth
                 anchors.verticalCenter: parent.verticalCenter
@@ -189,16 +189,6 @@ Card {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize
             color: card.isError && !card.busy ? Theme.alert : Theme.textSecondary
-        }
-
-        Text {
-            height: 7 * Theme.unit
-            leftPadding: 2 * Theme.unit
-            verticalAlignment: Text.AlignVCenter
-            text: card.hint
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize
-            color: Theme.textSecondary
         }
     }
 

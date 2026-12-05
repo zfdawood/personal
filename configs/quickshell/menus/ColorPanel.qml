@@ -20,6 +20,12 @@ import "../oklch.js" as Oklch
 // line of tokens.toml, regenerates, and redeploys the colors, keeping the
 // menu's day/night. Saving with a failing check asks for a second Enter.
 //
+// Keys. Browsing: Up/Down choose, Right edits, Tab switches swatches / roles /
+// alpha, Esc closes. Editing a swatch: Up/Down picks L, C, h or the hex,
+// Left/Right adjusts (Shift: bigger steps). Editing a role: Left/Right picks a
+// swatch (Shift: 5 at a time). Alpha: Left/Right 0.01 (Shift: 0.05). Enter
+// saves, Esc undoes.
+//
 // Saving rewrites Tokens.qml, so Quickshell reloads mid-save; this panel's
 // place is kept in PersistentProperties, and palette.py leaves the outcome in
 // ~/.cache/cozy-archive/palette-saved.json for the reloaded panel to show.
@@ -828,17 +834,14 @@ PanelWindow {
                 }
             }
 
-            // ── status, or what the keys do ──
+            // ── status, and the warning before saving over a failing check ──
+            // (The keys are listed at the top of this file and in the README, not on screen.)
             Words {
                 width: parent.width
                 height: 7 * win.u
                 leftPadding: 2 * win.u
                 text: win.confirmFailing ? win.failing + " check" + (win.failing === 1 ? "" : "s") + " would fail. Enter again saves anyway; Esc undoes."
-                    : win.saving || win.status ? win.status
-                    : !win.editing ? "Up/Down choose. Right edits. Tab: swatches/roles/alpha. Esc closes."
-                    : place.tab === "swatches" ? "Up/Down: L C h #. Left/Right adjust (Shift: more). Enter saves. Esc undoes."
-                    : place.tab === "alpha" ? "Left/Right: 0.01 (Shift: 0.05). Enter saves. Esc undoes."
-                    : "Left/Right picks a swatch (Shift: 5). Enter saves. Esc undoes."
+                    : win.saving || win.status ? win.status : ""
                 color: win.confirmFailing || (win.status && win.statusIsError) ? Theme.alert : Theme.textSecondary
             }
         }
