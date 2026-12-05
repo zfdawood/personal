@@ -32,8 +32,9 @@ install: gen
 fonts:
 	@./install.sh --fonts
 
-# The boot greeter: the lock screen's login card, shown by greetd (needs sudo;
-# see install.sh --greeter). Re-run after changing tokens or the cards.
+# The boot greeter: the lock screen's login card, shown by greetd at every boot
+# (needs sudo; enables greetd; see install.sh --greeter). Re-run after changing
+# tokens or the cards.
 greeter: gen
 	@./install.sh --greeter
 

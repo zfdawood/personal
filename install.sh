@@ -104,7 +104,10 @@ install_fonts() {
 #   /usr/local/share/fonts/cozy-archive/  the brand's fonts
 #   /etc/greetd/cozy-archive.lua          a bare Hyprland that runs the greeter
 #   /etc/greetd/config.toml               points greetd at it (the old one is kept as .bak-<stamp>)
-# Re-run after changing tokens or the cards. It doesn't enable greetd; it says how.
+# Re-run after changing tokens or the cards. It also enables greetd, so every
+# boot lands on the login card instead of a TTY login. If the greeter ever
+# fails to come up, Ctrl+Alt+F2 still gives a TTY; `sudo systemctl disable
+# greetd` goes back to the plain login.
 install_greeter() {
     local sys_share=/usr/share/cozy-archive sys_fonts=/usr/local/share/fonts/cozy-archive
     local stage; stage="$(mktemp -d)"
@@ -181,9 +184,15 @@ EOF
         say "No brand fonts in $user_fonts yet: run 'make fonts', then 'make greeter' again."
     fi
 
-    say "Greeter installed. To boot into it instead of a TTY login:"
-    printf '   sudo systemctl enable greetd   # takes over tty1 at the next boot\n'
+    # greetd takes tty1 (its unit conflicts with getty@tty1) from the next boot.
+    if sudo systemctl enable greetd; then
+        say "Greeter installed and enabled: the next boot opens on the login card."
+    else
+        say "Greeter installed, but enabling greetd failed. Is another display manager"
+        printf '   enabled? (systemctl status display-manager) Then: sudo systemctl enable greetd\n'
+    fi
     printf '   preview it now, inside the desktop: quickshell -p %s/quickshell/greeter.qml\n' "$sys_share"
+    printf '   if it ever fails to start: Ctrl+Alt+F2 for a TTY, then sudo systemctl disable greetd\n'
 }
 
 # Live captions (tools/captions.py, SUPER+C): a venv with sherpa-onnx, and the

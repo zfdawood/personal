@@ -147,6 +147,7 @@ hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("quickshell ipc call launcher toggle"
 hl.bind(key("C"),         hl.dsp.exec_cmd("quickshell ipc call captions toggle"))
 hl.bind(key("SHIFT + C"), hl.dsp.exec_cmd("quickshell ipc call captions cycleSource"))
 hl.bind(key("comma"),  hl.dsp.exec_cmd("quickshell ipc call settings toggle"))
+hl.bind(key("period"), hl.dsp.exec_cmd("quickshell ipc call mode toggle"))   -- day ↔ night
 -- Lock: Quickshell's login card (Lock.qml). Through logind, so hypridle and
 -- anything else that locks the session all land in the same place.
 -- (Not SUPER+Escape: VM viewers keep that one for themselves.)

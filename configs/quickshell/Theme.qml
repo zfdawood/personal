@@ -88,4 +88,10 @@ Singleton {
     readonly property color borderShade:      set.borderShade
     readonly property color highlight:        set.highlight   // 1px lit lip inside a card
     readonly property color pencil:           set.pencil      // purple ink, for the hand face
+
+    // The trans flag, for the cpu meter: the flag's own colors, top to bottom,
+    // so not themed. Against the night slot they're 9.5–17.8:1; against the
+    // day slot (parchment) only 1.2–1.45:1, so by day the meter adds an end
+    // mark in textPrimary (10.5:1 on bgAlt, checked by contrast.py).
+    readonly property var transFlag: ["#5BCEFA", "#F5A9B8", "#FFFFFF", "#F5A9B8", "#5BCEFA"]
 }

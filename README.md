@@ -48,10 +48,15 @@ the horror, minus the clinical grey-and-red.
 - **Departure Mono at 11px.** It's a pixel font drawn on an 11px grid, so the
   bar uses that one size and builds hierarchy from color instead.
 - **Bar-graph meters, not icons**: cpu / ram / volume as proportional fills.
+  The cpu fill wears the trans flag's five stripes (1-1-2-1-1 px). By day
+  those pale colors are only 1.2–1.45:1 on the parchment slot, so the fill
+  ends in a 1px mark in the primary ink, where the level is read.
 - **Workspaces as numerals**, with a solid bar under the active one; empty
   workspaces are faded.
 - **Settings menu** (SUPER+comma, or click the clock): day/night, keyboard
   layout, 12/24-hour clock, and "grow new vines". Changes apply at once.
+- **Day ↔ night** in one step: SUPER+period, or click the `day`/`night` word
+  in the bar.
 - **Search** (tap SUPER, or SUPER+Space): apps first, then files under `~`
   from plocate's index (hidden paths skipped; refreshed daily, so today's
   files may be missing). Type to filter, arrows to choose, Enter to open,
@@ -133,8 +138,10 @@ The lock screen and the boot greeter are one card (`LoginCard.qml`):
 - **Greeter**: `make greeter` (sudo) installs the shell to
   `/usr/share/cozy-archive/quickshell`, a bare Hyprland for greetd, and
   `/etc/greetd/config.toml` (backing up the old one). It offers your user and
-  starts `start-hyprland`. Then `sudo systemctl enable greetd`. Re-run
-  `make greeter` after changing tokens or the card.
+  starts `start-hyprland`. It also enables greetd, so every boot opens on the
+  card instead of a TTY login (Ctrl+Alt+F2 still reaches a TTY; `sudo
+  systemctl disable greetd` undoes it). Re-run `make greeter` after changing
+  tokens or the card.
 
 **To change a color, edit `tokens.toml`, then `make` (and `make colors` to
 deploy).** Quickshell, Hyprland,

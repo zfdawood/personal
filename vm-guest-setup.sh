@@ -51,6 +51,7 @@ cat <<'EOF'
   │  SUPER+Return = kitty      tap SUPER = search          │
   │  SUPER+comma = settings    SUPER+Q = close window      │
   │  SUPER+E = files (yazi)    SUPER+L = lock              │
-  │  SUPER+C = live captions   SUPER+SHIFT+C = source     │
+  │  SUPER+C = live captions   SUPER+SHIFT+C = source      │
+  │  SUPER+period = day/night                              │
   └────────────────────────────────────────────────────────┘
 EOF

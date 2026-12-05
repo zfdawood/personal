@@ -11,6 +11,19 @@ Row {
     property string label: ""
     property real value: 0.0                 // 0.0–1.0
     property color fillColor: Theme.accent
+    // Horizontal bands instead of one color, top to bottom (e.g. a flag).
+    // Leftover pixels go to the middle bands, so the bands stay symmetric:
+    // 5 bands in the 6px fill are 1-1-2-1-1.
+    property var stripes: []
+    // A 1px mark at the fill's end, in the primary ink, for fills too pale to
+    // see against the slot on their own (the level is read at that edge).
+    property bool endMark: false
+
+    function bandHeights(h, n) {
+        const base = Math.floor(h / n), extra = h - base * n
+        const lo = Math.floor((n - extra) / 2)
+        return Array.from({ length: n }, (_, i) => base + (i >= lo && i < lo + extra ? 1 : 0))
+    }
 
     Text {
         anchors.verticalCenter: parent.verticalCenter
@@ -37,14 +50,34 @@ Row {
             height: parent.height - 2 * Theme.borderThin
             width: Math.max(0, (parent.width - 2 * Theme.borderThin) * Math.max(0, Math.min(1, meter.value)))
             radius: Theme.radius
-            color: meter.fillColor
+            clip: true
+            color: meter.stripes.length ? "transparent" : meter.fillColor
             Behavior on width {
                 NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
             }
-            // Sheen: the fill's top row, a touch lighter.
+            // Sheen: the fill's top row, a touch lighter (solid fills only).
             Rectangle {
+                visible: !meter.stripes.length
                 width: parent.width; height: 1
                 color: Qt.lighter(meter.fillColor, 1.15)
+            }
+            Column {
+                visible: meter.stripes.length > 0
+                Repeater {
+                    model: meter.stripes.length
+                    Rectangle {
+                        required property int index
+                        width: fill.width
+                        height: meter.bandHeights(fill.height, meter.stripes.length)[index]
+                        color: meter.stripes[index]
+                    }
+                }
+            }
+            Rectangle {
+                visible: meter.endMark && fill.width > 0
+                x: parent.width - 1
+                width: 1; height: parent.height
+                color: Theme.textPrimary
             }
         }
 

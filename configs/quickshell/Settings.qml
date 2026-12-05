@@ -40,6 +40,14 @@ Singleton {
         }
     }
 
+    // Day ↔ night: SUPER+period (`quickshell ipc call mode toggle`), or the
+    // day/night word in the bar. Same as Settings → Mode.
+    function toggleMode() { mode = mode === "dark" ? "light" : "dark" }
+    IpcHandler {
+        target: "mode"
+        function toggle(): void { root.toggleMode() }
+    }
+
     // apply.py, one run at a time; changes made mid-run trigger one more run.
     property bool pending: false
     function apply() {

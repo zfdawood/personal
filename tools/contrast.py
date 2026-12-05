@@ -126,7 +126,7 @@ ROLE_RULES: list[Rule] = [
     Rule("focusBorderShade", "bgPrimary", NON_TEXT, "focused window edge, shaded side"),
     Rule("pencil", "bgPrimary", AA, "the clock, pencilled in"),
     Rule("alert", "bgPrimary", AA, "login and caption errors"),
-    Rule("textPrimary", "bgAlt", AA, "typed text in a slot (launcher, login)"),
+    Rule("textPrimary", "bgAlt", AA, "typed text in a slot (launcher, login); the cpu meter's end mark"),
 ]
 
 
