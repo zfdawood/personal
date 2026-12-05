@@ -60,7 +60,7 @@ Things whose absence you'd notice on day one.
 - [ ] **Cursor theme**: consistent cursor across apps (`hyprcursor` /
       `XCURSOR_THEME`)
 - [x] **Launcher**: Quickshell, on the same low-poly cards (SUPER+Space)
-- [~] **Search**: files (plocate) in the launcher, and tap SUPER to open it.
+- [~] **Search**: files and folders (live, ripgrep) in the launcher, and tap SUPER to open it.
       Not yet tried in a live session
 - [~] **Live captions**: CaptionStrip.qml + tools/captions.py (SUPER+C).
       The recognizer is tested on the host; the strip not yet in a live session

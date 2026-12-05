@@ -68,7 +68,7 @@ hl.config({
     general = {
         gaps_in          = 4,      -- per side, so 8 between two windows
         gaps_out         = 8,      -- screen edge and bar → window
-        border_size      = 2,
+        border_size      = 3,      -- 3, not 2: the focused window's edge is easier to find
         -- Light from the top left (the shadows fall down-right): the top and
         -- left faces of each border are lit, the bottom and right in shade.
         col = {

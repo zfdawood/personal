@@ -40,6 +40,10 @@ Scope {
             // ── the card (draws its own hard shadow) ──
             Card {
                 id: card
+                // Half the windows' cut: on a card this long and thin, the full
+                // 8px cut looks clipped rather than bevelled. (Still at least
+                // the shadow offset, which Card's shadow shape needs.)
+                chamfer: Theme.unit
                 x: Theme.gap
                 y: Theme.gap
                 width: parent.width - 2 * Theme.gap

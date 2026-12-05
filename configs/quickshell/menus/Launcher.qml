@@ -4,10 +4,11 @@ import Quickshell.Io
 import Quickshell.Wayland
 import ".."
 
-// Tap SUPER (or SUPER+Space): search apps and files on a low-poly card. Type to
-// filter, Up/Down to choose, Enter to open, Shift+Enter to show a file in yazi,
-// Esc to close. Apps come first; files under ~ follow, from plocate's index
-// (refreshed daily by plocate-updatedb.timer, so a file made today may be missing).
+// Tap SUPER (or SUPER+Space): search apps, files and folders on a low-poly card.
+// Type to filter, Up/Down to choose, Enter to open (a folder opens in yazi),
+// Shift+Enter to show a file in yazi, Esc to close. Apps come first; files and
+// folders under ~ follow, searched live on every keystroke (no index, so a
+// file saved a second ago is found).
 PanelWindow {
     id: win
     visible: Menus.launcherOpen
@@ -51,15 +52,14 @@ PanelWindow {
     }
     readonly property var matches: apps.concat(files)
 
-    // ── files ──
-    // Every word must appear somewhere in the path (plocate ANDs its patterns);
-    // the ranking then looks at the file's own name: more of the words in it
-    // first, a name that starts with one of them next, then fewer folders deep,
-    // then alphabetical.
-    // Hidden paths (any /.part) and node_modules are skipped: caches, dotfiles
-    // and dependencies drown real files. ~ itself is one of plocate's patterns,
-    // so its limit isn't spent on /usr. (Not a --regex anchor that could also
-    // skip dot folders: regexes bypass plocate's index, 7 ms → 200 ms a search.)
+    // ── files and folders ──
+    // ripgrep lists the files under ~ (skipping hidden folders and anything a
+    // .gitignore excludes, plus node_modules) and keeps the paths containing
+    // the query's longest word; about 20 ms for ~26k files. Every word must then
+    // appear in the path below ~. Folders come from those paths: any folder on
+    // the way whose own name has one of the words, and whose path has them all.
+    // Ranking looks at the item's own name: more of the words in it first, a
+    // name starting with one of them next, then fewer folders deep, then A–Z.
     readonly property string home: Quickshell.env("HOME")
     readonly property int maxFiles: 50
     property var files: []
@@ -67,36 +67,49 @@ PanelWindow {
 
     function rankFiles(lines, q) {
         const words = q.split(/\s+/)
-        const out = []
+        const score = name => {
+            const b = name.toLowerCase()
+            return 2 * words.filter(w => b.includes(w)).length + (words.some(w => b.startsWith(w)) ? 1 : 0)
+        }
+        // Words must match below ~: every path contains the home folder's own name.
+        const below = path => path.slice(home.length).toLowerCase()
+        const out = [], seen = new Set()
         for (const path of lines) {
             if (!path.startsWith(home + "/") || path.includes("/.") || path.includes("/node_modules/")) continue
-            // Words must match below ~: every path contains the home folder's own name.
-            const rel = path.slice(home.length).toLowerCase()
-            if (!words.every(w => rel.includes(w))) continue
+            if (!words.every(w => below(path).includes(w))) continue
             const slash = path.lastIndexOf("/")
             const base = path.slice(slash + 1)
-            const b = base.toLowerCase()
-            const s = 2 * words.filter(w => b.includes(w)).length
-                    + (words.some(w => b.startsWith(w)) ? 1 : 0)
-            const dir = "~" + path.slice(home.length, slash)
-            out.push({ kind: "file", name: base, detail: dir, path: path, s: s,
-                       depth: path.split("/").length })
+            out.push({ kind: "file", name: base, detail: "~" + path.slice(home.length, slash),
+                       path: path, s: score(base), depth: path.split("/").length })
+            // The folders above it, once each.
+            for (let d = path.slice(0, slash); d.length > home.length && !seen.has(d); d = d.slice(0, d.lastIndexOf("/"))) {
+                seen.add(d)
+                const cut = d.lastIndexOf("/")
+                const name = d.slice(cut + 1)
+                if (!words.some(w => name.toLowerCase().includes(w))) continue
+                if (!words.every(w => below(d).includes(w))) continue
+                out.push({ kind: "dir", name: name + "/", detail: "~" + d.slice(home.length, cut),
+                           path: d, s: score(name), depth: d.split("/").length })
+            }
         }
         out.sort((a, b) => b.s - a.s || a.depth - b.depth || a.name.localeCompare(b.name))
         return out.slice(0, maxFiles)
     }
 
-    // Debounced; one search at a time, and the latest query wins.
+    // Debounced; one search at a time, and the latest query wins. The longest
+    // word narrows the most, so ripgrep filters on it; QML checks the rest.
+    readonly property string searchScript:
+        'rg --files --glob "!node_modules" "$HOME" 2>/dev/null | rg --ignore-case --fixed-strings -- "$1" | head -n 5000'
     Timer {
         id: fileTimer
-        interval: 120
+        interval: 80
         onTriggered: {
             const q = win.query.trim().toLowerCase()
             if (q.length < 2) { win.files = []; win.filesFor = q; return }
             if (locate.running) { locate.pending = true; return }
             locate.q = q
-            locate.command = ["plocate", "--ignore-case", "--limit", "20000", "--", win.home + "/"]
-                             .concat(q.split(/\s+/))
+            const longest = q.split(/\s+/).reduce((a, b) => b.length > a.length ? b : a)
+            locate.command = ["sh", "-c", win.searchScript, "sh", longest]
             locate.running = true
         }
     }
@@ -140,7 +153,7 @@ PanelWindow {
     function launch(item, reveal) {
         if (!item) return
         if (item.kind === "app") item.entry.execute()
-        else if (reveal) Quickshell.execDetached(["kitty", "--class", "yazi", "-e", "yazi", item.path])
+        else if (reveal || item.kind === "dir") Quickshell.execDetached(["kitty", "--class", "yazi", "-e", "yazi", item.path])
         else Quickshell.execDetached(["xdg-open", item.path])
         Menus.launcherOpen = false
     }
@@ -261,8 +274,8 @@ PanelWindow {
                             anchors.rightMargin: 2 * Theme.unit
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideLeft
-                            // An app's kind is noise once it's chosen; a file's folder isn't.
-                            visible: (!row.current || row.modelData.kind === "file")
+                            // An app's kind is noise once it's chosen; a file's or folder's location isn't.
+                            visible: (!row.current || row.modelData.kind !== "app")
                                      && text !== "" && text !== row.modelData.name
                             text: row.modelData.detail || ""
                             font.family: Theme.fontFamily

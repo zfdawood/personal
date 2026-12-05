@@ -33,14 +33,15 @@ the horror, minus the clinical grey-and-red.
 - **One spacing unit (4px).** Every gap on screen is 8px, whether between
   windows, from window to bar, or from screen edge to paper, and every size
   in the bar is a whole number of units.
-- **One loud edge.** The focused window's border is amber, at a contrast of
-  at least 3:1 against the paper it outlines (WCAG 1.4.11). Everything else
-  is quiet.
+- **One loud edge.** The focused window's 3px border is pink (the web's focus
+  pink), at a contrast of at least 3:1 against the paper it outlines on both
+  its lit and shaded sides (WCAG 1.4.11). Everything else is quiet.
 - **Low-poly edges.** Corners are cut at 45° (Hyprland's rounding with
   `rounding_power = 1`), and every edge is a flat-shaded bevel: each face is
   shaded by how directly it faces the top-left light, so the top-left
   diagonal is brightest and the bottom-right darkest. Windows, the bar and
-  the menus all follow the same rule.
+  the menus all follow the same rule. Windows and menus are cut 8px in; the
+  bar, long and thin, only 4px.
 - **A wooden desk, drawn by code.** `tools/wallpaper.py` paints low-poly
   planks and seeded vines at a quarter of screen resolution, dithers each
   material to its own palette ramp, and the desktop shows it at exactly 4×,
@@ -69,10 +70,12 @@ the horror, minus the clinical grey-and-red.
   caption strip are `bgRaised`: one step (OKLab ΔL ≥ 0.05, checked) lighter
   than the papers, with their own lit lip, so they read as lying over the
   windows. Every ink used on them is checked against it too.
-- **Search** (tap SUPER, or SUPER+Space): apps first, then files under `~`
-  from plocate's index (hidden paths skipped; refreshed daily, so today's
-  files may be missing). Type to filter, arrows to choose, Enter to open,
-  Shift+Enter to show a file in yazi.
+- **Search** (tap SUPER, or SUPER+Space): apps first, then files and folders
+  (marked `/`) under `~`, searched live on every keystroke with ripgrep, so a
+  file saved a second ago is found (~20 ms for ~26k files). Hidden folders,
+  anything a `.gitignore` excludes, and `node_modules` are skipped. Type to
+  filter, arrows to choose, Enter to open (folders open in yazi), Shift+Enter
+  to show a file in yazi.
 - **Live captions** (SUPER+C; `make captions` once, ~650 MB): speech becomes
   text on a card at the bottom of the screen, entirely on this machine.
   SUPER+SHIFT+C switches what they listen to: the computer's audio (calls,
@@ -229,7 +232,7 @@ Hand-written, and read only through generated variables: `templates/web/componen
 Hyprland (≥0.57, which reads only the Lua config), Quickshell (>0.3.0),
 kitty, mako, Python 3.11+ (stdlib only: wallpaper and settings). On Arch, all
 from the official repos (`setup.sh` installs them all): `sudo pacman -S hyprland quickshell kitty mako python yazi file hypridle greetd`,
-plus `plocate xdg-utils pipewire-pulse` for file search and live captions.
+plus `ripgrep xdg-utils pipewire-pulse` for file search and live captions.
 yazi is bound to `SUPER+E`. `make fonts`
 fetches the brand's fonts (JetBrains Mono, Newsreader, Kalam, Archivo).
 
@@ -242,8 +245,8 @@ git clone <this repo> ~/cozy-archive && cd ~/cozy-archive
 ./setup.sh                  # --no-captions / --no-greeter to skip either
 ```
 
-`setup.sh` installs the packages, builds plocate's file index (and enables its
-daily refresh), then runs `make install`, `make captions` and `make greeter`, so
+`setup.sh` installs the packages, then runs `make install`, `make system`,
+`make captions` and `make greeter`, so
 the next boot opens on the login card. It installs from the clone and the color
 picker edits the clone's `tokens.toml`, so keep the clone where it is. After a
 `git pull`, `make install` is usually enough.

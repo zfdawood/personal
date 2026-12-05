@@ -31,7 +31,8 @@ PanelWindow {
 
     readonly property int rowHeight: 8 * Theme.unit
     readonly property int labelWidth: 24 * Theme.unit
-    readonly property int shownRows: 16       // the list scrolls past this
+    // As tall as its rows, up to 16; the list scrolls past that.
+    readonly property int shownRows: Math.min(list.length, 16)
     implicitWidth: 144 * Theme.unit + Theme.shadowOffset
     implicitHeight: card.height + Theme.shadowOffset
 
@@ -162,7 +163,11 @@ PanelWindow {
         const b = list[focusRow]?.buttons?.[focusChip]
         say(b?.disabled ? b.why : "")
     }
-    onListChanged: if (focusRow >= list.length) focusRow = list.length - 1
+    onListChanged: {
+        if (focusRow >= list.length) focusRow = list.length - 1
+        // A shorter list (Wi-Fi turned off, say) mustn't leave it scrolled past the top.
+        first = Math.max(0, Math.min(first, list.length - shownRows))
+    }
 
     property string status: ""
     property bool statusIsError: false
