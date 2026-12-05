@@ -353,6 +353,7 @@ PanelWindow {
 
     Card {
         id: card
+        raised: true                 // over the windows: the lighter paper
         width: win.implicitWidth - Theme.shadowOffset
         height: 2 * Theme.borderWidth + 4 * win.u
               + 7 * win.u                                  // title + tabs
@@ -380,9 +381,9 @@ PanelWindow {
                             readonly property bool chosen: place.tab === modelData[0]
                             chamfer: Theme.unit
                             dropShadow: chosen
-                            fill: chosen ? Theme.accentSolid : Theme.bgPrimary
-                            lit: chosen ? Theme.highlight : Theme.bgPrimary
-                            shade: chosen ? Theme.shadow : Theme.bgPrimary
+                            fill: chosen ? Theme.accentSolid : Theme.bgRaised
+                            lit: chosen ? Theme.highlightRaised : Theme.bgRaised
+                            shade: chosen ? Theme.shadow : Theme.bgRaised
                             width: tabWords.implicitWidth + 6 * Theme.unit
                             height: 6 * Theme.unit
                             Words {

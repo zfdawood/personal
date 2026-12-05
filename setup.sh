@@ -34,7 +34,8 @@ sudo pacman -Syu --needed --noconfirm \
     qt6-base qt6-declarative qt6-svg qt6-wayland \
     ttf-jetbrains-mono noto-fonts \
     pipewire wireplumber pipewire-pulse \
-    plocate xdg-utils
+    plocate xdg-utils \
+    networkmanager bluez bluez-utils polkit
 
 # ── 2. File search index ──────────────────────────────────────────────────
 # The launcher's file search reads plocate's index: build it now, refresh daily.
@@ -47,13 +48,18 @@ sudo updatedb
 c "Installing the desktop from $REPO"
 make -C "$REPO" install
 
-# ── 4. Live captions ──────────────────────────────────────────────────────
+# ── 4. System services ────────────────────────────────────────────────────
+# Bluetooth off cleanly before sleep (hearing aids), BlueZ, NetworkManager.
+c "Installing system services"
+make -C "$REPO" system
+
+# ── 5. Live captions ──────────────────────────────────────────────────────
 if ((captions)); then
     c "Installing live captions"
     make -C "$REPO" captions
 fi
 
-# ── 5. Login card at boot ─────────────────────────────────────────────────
+# ── 6. Login card at boot ─────────────────────────────────────────────────
 # Installs the greeter and enables greetd: the next boot opens on the login card.
 if ((greeter)); then
     c "Installing the boot greeter"

@@ -36,6 +36,9 @@ PanelWindow {
         { label: "Wallpaper",
           choices: [[null, "Grow new vines"]],
           act: () => Settings.wallpaperSeed = Settings.wallpaperSeed + 1 },
+        { label: "Connections",
+          choices: [[null, "Wi-Fi and Bluetooth"]],
+          act: () => Menus.toggleConnections() },
         { label: "Colors",
           choices: [[null, "Edit the palette"]],
           act: () => Menus.toggleColors() },
@@ -70,6 +73,7 @@ PanelWindow {
 
     Card {
         id: card
+        raised: true                 // over the windows: the lighter paper
         width: win.implicitWidth - Theme.shadowOffset
         height: 2 * Theme.borderWidth + 4 * Theme.unit
               + 7 * Theme.unit                                   // title
@@ -137,9 +141,9 @@ PanelWindow {
                                 // others are flat words on the card.
                                 chamfer: Theme.unit
                                 dropShadow: chosen || !!rowItem.modelData.act
-                                fill: chosen ? Theme.accentSolid : Theme.bgPrimary
-                                lit: chosen || rowItem.modelData.act ? Theme.highlight : Theme.bgPrimary
-                                shade: chosen || rowItem.modelData.act ? Theme.shadow : Theme.bgPrimary
+                                fill: chosen ? Theme.accentSolid : Theme.bgRaised
+                                lit: chosen || rowItem.modelData.act ? Theme.highlightRaised : Theme.bgRaised
+                                shade: chosen || rowItem.modelData.act ? Theme.shadow : Theme.bgRaised
                                 width: label.implicitWidth + 6 * Theme.unit
                                 height: 6 * Theme.unit
 

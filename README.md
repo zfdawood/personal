@@ -57,6 +57,16 @@ the horror, minus the clinical grey-and-red.
   layout, 12/24-hour clock, and "grow new vines". Changes apply at once.
 - **Day ↔ night** in one step: SUPER+period, or click the `day`/`night` word
   in the bar.
+- **A lighter paper for what opens on top.** The launcher, menus, panels and
+  caption strip are `bgRaised`: one step (OKLab ΔL ≥ 0.05, checked) lighter
+  than the papers, with their own lit lip, so they read as lying over the
+  windows. Every ink used on them is checked against it too.
+- **Power menu** (SUPER+M, or `power` in the bar): lock, suspend, hibernate,
+  log out, restart, shut down. Arrow keys or the underlined letter. See Power.
+- **Connections** (SUPER+W, or Settings → Connections): Wi-Fi networks with
+  a password field for new ones, and Bluetooth devices to pair, connect and
+  forget, with battery level where the device reports it. Enterprise Wi-Fi
+  (username and password) is left to `nmtui`.
 - **Search** (tap SUPER, or SUPER+Space): apps first, then files under `~`
   from plocate's index (hidden paths skipped; refreshed daily, so today's
   files may be missing). Type to filter, arrows to choose, Enter to open,
@@ -126,6 +136,30 @@ runs it on every change; Hyprland runs it at login. `make install` and
 versioned file decides day or night; the menu's toggle lasts until the next install.
 (The color picker saves through `install.sh --colors-only` too, but keeps the
 menu's day/night.)
+
+## Power
+
+- **Suspend** works out of the box. hypridle locks the screen first.
+- **Hibernate** needs swap at least as big as your RAM, which a default Arch
+  install doesn't have. Until there is, the power menu shows Hibernate dimmed
+  and says why. To set it up (a 16 GB machine shown; match your RAM):
+
+  ```sh
+  sudo mkswap -U clear --size 16G --file /swapfile   # Btrfs: btrfs filesystem mkswapfile
+  sudo swapon /swapfile
+  echo '/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab
+  ```
+
+  On UEFI with mkinitcpio's `systemd` hook (Arch's default now), that's all:
+  systemd finds the swap to resume from by itself. With the older `udev` hook
+  you also need the `resume` hook and a `resume=` kernel parameter (ArchWiki:
+  Power management/Suspend and hibernate). Then this should say `"yes"`:
+  `busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanHibernate`.
+- **Bluetooth turns off cleanly before any sleep** and back on after, if it
+  was on (`make system` installs `cozy-bluetooth-sleep.service`). Some hearing
+  aids and headsets glitch when the computer sleeps with their link up, since
+  the radio just stops. Powering the adapter off first makes BlueZ disconnect
+  each device properly, as turning Bluetooth off by hand does.
 
 ## Login
 

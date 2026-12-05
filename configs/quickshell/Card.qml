@@ -16,8 +16,11 @@ Item {
 
     property int chamfer: Theme.chamfer
     property int bevel: Theme.borderWidth
-    property color fill: Theme.bgPrimary
-    property color lit: Theme.highlight
+    // Raised: a card over the windows (menus, launcher, captions), a step
+    // lighter than the papers, with its own lit lip.
+    property bool raised: false
+    property color fill: raised ? Theme.bgRaised : Theme.bgPrimary
+    property color lit: raised ? Theme.highlightRaised : Theme.highlight
     property color shade: Theme.shadow
     property bool dropShadow: true
     property real fillAlpha: 1.0        // the flat face only; the bevel stays solid

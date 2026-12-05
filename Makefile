@@ -1,4 +1,4 @@
-.PHONY: gen check preview hooks install colors fonts greeter captions site skills zed vscode
+.PHONY: gen check preview hooks install colors fonts greeter captions system site skills zed vscode
 
 # Regenerate every app's colors from tokens.toml.
 gen:
@@ -37,6 +37,11 @@ fonts:
 # tokens or the cards.
 greeter: gen
 	@./install.sh --greeter
+
+# System services (sudo): Bluetooth off cleanly before sleep and back on after,
+# BlueZ, and NetworkManager unless another network service is in charge.
+system:
+	@./install.sh --system
 
 # Live captions (SUPER+C): sherpa-onnx in a venv plus the speech model, about
 # 650 MB, into ~/.local/share/cozy-archive/captions. Separate from `install`

@@ -7,7 +7,8 @@ import ".."
 // below it — same cut corners, same bevel lit from the top left, same hard
 // shadow, same 8px gap. Click the clock for settings.
 // Left: workspaces. Center: date and time. Right: day/night (click to switch),
-// captions (when on), then cpu (in the trans flag's colors) / ram / vol meters.
+// captions (when on), cpu (in the trans flag's colors) / ram / vol meters, and
+// "power" (the power menu).
 Scope {
     Variants {
         model: Quickshell.screens
@@ -115,6 +116,19 @@ Scope {
                             label: "vol"
                             value: Audio.muted ? 0 : Audio.volume
                             fillColor: Audio.muted ? Theme.textTertiary : Theme.media
+                        }
+                        // The power menu (SUPER+M): lock, suspend, hibernate…
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "power"
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize
+                            color: Theme.textSecondary
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Menus.togglePower()
+                            }
                         }
                     }
                 }

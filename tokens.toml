@@ -17,6 +17,8 @@ mode = "light"      # "light" (day archive) | "dark" (night archive)
 
 [swatch]
 # Neutrals, light → dark
+white          = "#FFFFFF"
+parchment_raised = "#FFFBF3" # overlays by day: one step (ΔL ≈ 0.05) above parchment
 parchment_hi   = "#FBF6EC"
 parchment      = "#F3E9D8"
 parchment_deep = "#E3D5B8"
@@ -111,6 +113,8 @@ focusBorderShade = "pink_ink"      # …its shaded side; both ends pass 3:1
 borderShade      = "straw_shade"   # unfocused edges, shaded side (`border` is the lit side)
 highlight        = "parchment_hi"  # 1px lit lip inside a card's top/left edge
 pencil           = "gel"           # pencilled text in the hand face (the clock)
+bgRaised         = "parchment_raised"  # cards over the windows: menus, launcher, captions
+highlightRaised  = "white"         # …and their lit lip
 
 # ── Roles: "night archive" ──────────────────────────────────────────────────
 [roles.dark]
@@ -136,6 +140,8 @@ focusBorderShade = "pink_dusk"
 borderShade      = "umber_mid"
 highlight        = "umber_mid"
 pencil           = "gel_glow"
+bgRaised         = "umber_mid"     # ΔL ≈ 0.05 above umber, like day's step
+highlightRaised  = "umber_line"
 
 # ── Terminal (kitty) ────────────────────────────────────────────────────────
 # ANSI semantics are kept in both modes: black is dark and white is light.

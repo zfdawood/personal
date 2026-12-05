@@ -61,6 +61,7 @@ Scope {
 
             Card {
                 id: card
+                raised: true                 // over the windows: the lighter paper
                 width: win.implicitWidth - Theme.shadowOffset
                 height: 2 * Theme.borderWidth + 6 * Theme.unit + win.shownLines * win.lineHeight
                 // Always opaque, whatever [structure] alpha says: captions are read

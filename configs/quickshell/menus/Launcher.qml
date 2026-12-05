@@ -147,6 +147,7 @@ PanelWindow {
 
     Card {
         id: card
+        raised: true                 // over the windows: the lighter paper
         width: win.implicitWidth - Theme.shadowOffset
         height: 2 * Theme.borderWidth + 4 * Theme.unit            // padding
               + 7 * Theme.unit                                    // search slot
@@ -165,8 +166,8 @@ PanelWindow {
                 color: Theme.bgAlt
                 Rectangle { width: parent.width; height: Theme.borderThin; color: Theme.borderShade }
                 Rectangle { width: Theme.borderThin; height: parent.height; color: Theme.borderShade }
-                Rectangle { y: parent.height - Theme.borderThin; width: parent.width; height: Theme.borderThin; color: Theme.highlight }
-                Rectangle { x: parent.width - Theme.borderThin; width: Theme.borderThin; height: parent.height; color: Theme.highlight }
+                Rectangle { y: parent.height - Theme.borderThin; width: parent.width; height: Theme.borderThin; color: Theme.highlightRaised }
+                Rectangle { x: parent.width - Theme.borderThin; width: Theme.borderThin; height: parent.height; color: Theme.highlightRaised }
 
                 TextInput {
                     id: input

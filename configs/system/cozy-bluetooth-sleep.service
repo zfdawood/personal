@@ -1,0 +1,16 @@
+# Installed by cozy-archive's `make system`. Bluetooth off before any sleep
+# (suspend, hibernate, hybrid), back on after, if it was on. See the script.
+[Unit]
+Description=Turn Bluetooth off cleanly before sleep, back on after
+Before=sleep.target
+After=bluetooth.service
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/libexec/cozy-bluetooth-sleep pre
+ExecStop=/usr/local/libexec/cozy-bluetooth-sleep post
+
+[Install]
+WantedBy=sleep.target

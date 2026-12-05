@@ -134,7 +134,8 @@ local function key(k) return mod .. " + " .. k end
 
 hl.bind(key("Return"), hl.dsp.exec_cmd(term))
 hl.bind(key("Q"),      hl.dsp.window.close())
-hl.bind(key("M"),      hl.dsp.exit())
+hl.bind(key("M"),      hl.dsp.exec_cmd("quickshell ipc call power toggle"))         -- power menu (log out is in it)
+hl.bind(key("W"),      hl.dsp.exec_cmd("quickshell ipc call connections toggle"))   -- Wi-Fi and Bluetooth
 hl.bind(key("E"),      hl.dsp.exec_cmd(term .. " --class yazi -e yazi"))   -- files: yazi, themed from tokens
 hl.bind(key("V"),      hl.dsp.window.float({ action = "toggle" }))
 hl.bind(key("F"),      hl.dsp.window.fullscreen())

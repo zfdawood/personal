@@ -10,6 +10,8 @@ Singleton {
     id: root
     property bool launcherOpen: false
     property bool settingsOpen: false
+    property bool powerOpen: false
+    property bool connectionsOpen: false
     // Survives Quickshell's reload: saving a color rewrites Tokens.qml, which
     // reloads the shell, and the picker should still be open afterwards.
     property alias colorsOpen: persist.colorsOpen
@@ -20,18 +22,18 @@ Singleton {
         property bool colorsOpen: false
     }
 
-    function toggleLauncher() {
-        settingsOpen = false; colorsOpen = false
-        launcherOpen = !launcherOpen
+    // One menu at a time: opening one closes the others.
+    function only(name) {
+        const was = root[name]
+        launcherOpen = false; settingsOpen = false; colorsOpen = false
+        powerOpen = false; connectionsOpen = false
+        root[name] = !was
     }
-    function toggleSettings() {
-        launcherOpen = false; colorsOpen = false
-        settingsOpen = !settingsOpen
-    }
-    function toggleColors() {
-        launcherOpen = false; settingsOpen = false
-        colorsOpen = !colorsOpen
-    }
+    function toggleLauncher() { only("launcherOpen") }
+    function toggleSettings() { only("settingsOpen") }
+    function toggleColors() { only("colorsOpen") }
+    function togglePower() { only("powerOpen") }
+    function toggleConnections() { only("connectionsOpen") }
 
     IpcHandler {
         target: "launcher"
@@ -44,5 +46,13 @@ Singleton {
     IpcHandler {
         target: "colors"
         function toggle(): void { root.toggleColors() }
+    }
+    IpcHandler {
+        target: "power"
+        function toggle(): void { root.togglePower() }
+    }
+    IpcHandler {
+        target: "connections"
+        function toggle(): void { root.toggleConnections() }
     }
 }

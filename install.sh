@@ -4,6 +4,9 @@
 # runtime scripts (apply.py, wallpaper.py) into ~/.local/share/cozy-archive.
 #   ./install.sh                full install (backs up existing config dirs)
 #   ./install.sh --fonts        fetch the brand's fonts (also part of a full install)
+#   ./install.sh --system       system services (sudo): Bluetooth off cleanly before
+#                               sleep, BlueZ, and NetworkManager if nothing else
+#                               manages the network
 #   ./install.sh --captions     live captions: a Python venv with sherpa-onnx and
 #                               the speech model (~650 MB download, ~1 GB of RAM
 #                               while captions are on); not part of a full install
@@ -235,6 +238,49 @@ install_captions() {
     fi
     say "Captions installed. SUPER+C turns them on; SUPER+SHIFT+C picks computer / room / both."
 }
+
+# System services, for the Connections panel and the power menu (needs sudo):
+#   cozy-bluetooth-sleep   Bluetooth off cleanly before suspend/hibernate, back
+#                          on after (hearing aids glitch if the link just stops)
+#   bluetooth              BlueZ, which Quickshell.Bluetooth talks to
+#   NetworkManager         what Quickshell.Networking talks to; enabled only if
+#                          no other network service is, because swapping it in
+#                          mid-setup could drop the connection setup is using
+install_system() {
+    say "Installing the Bluetooth sleep hook (sudo)…"
+    sudo install -D -m 755 "$SRC/system/cozy-bluetooth-sleep" /usr/local/libexec/cozy-bluetooth-sleep
+    sudo install -D -m 644 "$SRC/system/cozy-bluetooth-sleep.service" /etc/systemd/system/cozy-bluetooth-sleep.service
+    sudo systemctl daemon-reload
+    sudo systemctl enable cozy-bluetooth-sleep.service
+
+    if systemctl list-unit-files bluetooth.service >/dev/null 2>&1; then
+        sudo systemctl enable --now bluetooth.service
+    else
+        say "BlueZ isn't installed: sudo pacman -S bluez bluez-utils, then make system again."
+    fi
+
+    local other="" u
+    for u in systemd-networkd iwd dhcpcd netctl connman; do
+        systemctl is-enabled --quiet "$u.service" 2>/dev/null && other="$u"
+    done
+    if systemctl is-enabled --quiet NetworkManager.service 2>/dev/null; then
+        :
+    elif [[ -n "$other" ]]; then
+        say "The network is managed by $other, so NetworkManager stays off and the"
+        printf '   Connections panel shows no Wi-Fi. To switch (from a TTY, not over SSH):\n'
+        printf '   sudo systemctl disable --now %s && sudo systemctl enable --now NetworkManager\n' "$other"
+    elif systemctl list-unit-files NetworkManager.service >/dev/null 2>&1; then
+        sudo systemctl enable --now NetworkManager.service
+    else
+        say "NetworkManager isn't installed: sudo pacman -S networkmanager, then make system again."
+    fi
+    say "System services installed."
+}
+
+if [[ "${1:-}" == "--system" ]]; then
+    install_system
+    exit $?
+fi
 
 if [[ "${1:-}" == "--captions" ]]; then
     install_captions

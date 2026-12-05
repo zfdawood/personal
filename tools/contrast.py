@@ -127,6 +127,10 @@ ROLE_RULES: list[Rule] = [
     Rule("pencil", "bgPrimary", AA, "the clock, pencilled in"),
     Rule("alert", "bgPrimary", AA, "login and caption errors"),
     Rule("textPrimary", "bgAlt", AA, "typed text in a slot (launcher, login); the cpu meter's end mark"),
+    # The raised paper: menus, the launcher and the caption strip, over windows.
+    Rule("textPrimary", "bgRaised", AAA, "menu text, captions"),
+    Rule("textSecondary", "bgRaised", AA, "menu labels, captions in progress, file folders"),
+    Rule("alert", "bgRaised", AA, "caption and save errors"),
 ]
 
 
@@ -145,6 +149,7 @@ class Step:
 STEP_RULES: list[Step] = [
     Step("bgPrimary", "desk", 0.09, "papers lie on the desk"),
     Step("desk", "shadow", 0.05, "a card's shadow shows on the desk"),
+    Step("bgRaised", "bgPrimary", 0.05, "an overlay reads as a lighter sheet over the papers"),
 ]
 
 # The web sheet (brand.css): text on the parchment, chips and the footer label on

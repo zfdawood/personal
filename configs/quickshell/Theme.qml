@@ -87,6 +87,10 @@ Singleton {
     readonly property color focusBorderShade: set.focusBorderShade
     readonly property color borderShade:      set.borderShade
     readonly property color highlight:        set.highlight   // 1px lit lip inside a card
+    // Cards that open over the windows (launcher, menus, captions) are a step
+    // lighter than the papers, so they read as lying on top.
+    readonly property color bgRaised:         set.bgRaised
+    readonly property color highlightRaised:  set.highlightRaised
     readonly property color pencil:           set.pencil      // purple ink, for the hand face
 
     // The trans flag, for the cpu meter: the flag's own colors, top to bottom,

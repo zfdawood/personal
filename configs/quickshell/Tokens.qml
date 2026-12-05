@@ -40,7 +40,9 @@ Singleton {
         focusBorderShade: "#8A2D56",
         borderShade:      "#B9A684",
         highlight:        "#FBF6EC",
-        pencil:           "#5A3D94"
+        pencil:           "#5A3D94",
+        bgRaised:         "#FFFBF3",
+        highlightRaised:  "#FFFFFF"
     })
     readonly property var dark: ({
         bgPrimary:        "#2B2420",
@@ -64,6 +66,8 @@ Singleton {
         focusBorderShade: "#BF4A7E",
         borderShade:      "#3A3129",
         highlight:        "#3A3129",
-        pencil:           "#BBA5E8"
+        pencil:           "#BBA5E8",
+        bgRaised:         "#3A3129",
+        highlightRaised:  "#4A3F35"
     })
 }

@@ -21,8 +21,12 @@ Things whose absence you'd notice on day one.
       Tested offscreen against stubs; not yet in a live session
 - [~] **Idle handling**: `hypridle` locks at 10 minutes and before sleep;
       no dim or suspend step yet
-- [ ] **Power menu**: lock / suspend / logout / reboot / shutdown. Today
-      `SUPER+M` exits Hyprland instantly with no confirmation
+- [~] **Power menu**: PowerMenu.qml on SUPER+M and `power` in the bar (lock,
+      suspend, hibernate when swap allows, log out, restart, shut down).
+      Not yet tried in a live session
+- [~] **Bluetooth before sleep**: cozy-bluetooth-sleep.service powers the
+      adapter off before suspend/hibernate, back on after (hearing aids
+      glitch otherwise). Logic tested against a stub; not yet on hardware
 - [ ] **Polkit agent**: `hyprpolkitagent`; without one, GUI password
       prompts (mounting, `pkexec`, some installers) silently fail
 - [ ] **Portals**: `xdg-desktop-portal-hyprland` + `-gtk` for screen sharing
@@ -94,7 +98,8 @@ Rough edges that become annoying within a week.
 
 - [ ] Calendar popup on clock click
 - [ ] Now-playing (MPRIS) in the bar
-- [ ] Bluetooth status (+ `bluetuith` for management)
+- [~] Wi-Fi and Bluetooth management: ConnectionsPanel.qml (SUPER+W).
+      Not yet tried in a live session; a bar status for either is still to do
 - [ ] Clipboard history (`cliphist`)
 - [ ] Screen recording (`wf-recorder`)
 - [ ] Color picker (`hyprpicker`), handy for palette work

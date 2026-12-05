@@ -13,6 +13,8 @@ import "menus" as Overlay
 //   Launcher     SUPER+Space
 //   SettingsPanel SUPER+comma, or click the clock
 //   ColorPanel   Settings → Colors: edits tokens.toml (tools/palette.py)
+//   PowerMenu    SUPER+M, or "power" in the bar: lock, suspend, hibernate…
+//   ConnectionsPanel SUPER+W, or Settings → Connections: Wi-Fi and Bluetooth
 //   Lock         SUPER+L, idle, before sleep (the login card, on PAM)
 //   CaptionStrip SUPER+C: live captions (Captions.qml runs tools/captions.py)
 //   (greeter.qml is a second entry point: the same card at boot, on greetd)
@@ -23,6 +25,8 @@ Scope {
     Overlay.Launcher {}
     Overlay.SettingsPanel {}
     Overlay.ColorPanel {}
+    Overlay.PowerMenu {}
+    Overlay.ConnectionsPanel {}
     Lock {}
     CaptionStrip {}
 }

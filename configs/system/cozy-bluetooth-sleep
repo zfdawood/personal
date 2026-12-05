@@ -1,0 +1,34 @@
+#!/bin/sh
+# Turn Bluetooth off cleanly before the computer sleeps, and back on after.
+# Run by cozy-bluetooth-sleep.service: "pre" when sleep starts, "post" on wake.
+#
+# Why: some hearing aids (and headsets) glitch when the computer suspends or
+# hibernates with their link still up. The radio just stops, and they're left
+# holding a connection that's gone. Powering the adapter off first makes BlueZ
+# disconnect each device properly. That's what turning Bluetooth off by hand
+# did. On wake, Bluetooth comes back only if it was on, and devices reconnect
+# on their own.
+state=/run/cozy-archive-bluetooth-was-on
+
+powered() { bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; }
+
+case "$1" in
+pre)
+    rm -f "$state"
+    if powered; then
+        touch "$state"
+        timeout 10 bluetoothctl power off >/dev/null 2>&1
+    fi
+    ;;
+post)
+    [ -e "$state" ] || exit 0
+    rm -f "$state"
+    # After hibernate the adapter can take a few seconds to come back.
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        timeout 5 bluetoothctl power on >/dev/null 2>&1
+        powered && exit 0
+        sleep 1
+    done
+    ;;
+esac
+exit 0
