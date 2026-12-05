@@ -48,6 +48,12 @@ Singleton {
     readonly property int fontSize: 12
     readonly property string handFamily: Tokens.fontHand
     readonly property int handSize: 16     // Kalam runs small; 16 fills the bar's line
+    // Live captions: a plain sans (the heading face) at 6 units, the size
+    // caption guidance asks for when text is read at a glance from a desk's
+    // distance; lines are 8 units apart, so the strip stays on the 4px grid.
+    readonly property string captionFamily: Tokens.fontHead
+    readonly property int captionSize: 6 * unit
+    readonly property int captionLineHeight: 8 * unit
 
     // ── Clock ───────────────────────────────────────────────────────────────
     readonly property bool clock24h: Settings.clock24h   // false: "5:10 pm"; true: "17:10"

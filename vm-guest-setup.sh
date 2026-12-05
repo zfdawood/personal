@@ -19,7 +19,12 @@ sudo pacman -Syu --needed --noconfirm \
     hyprland quickshell kitty mako python yazi file hypridle greetd \
     git jq socat \
     qt6-base qt6-declarative qt6-svg qt6-wayland \
-    ttf-jetbrains-mono noto-fonts wireplumber
+    ttf-jetbrains-mono noto-fonts wireplumber pipewire-pulse \
+    plocate xdg-utils
+
+# The launcher's file search reads plocate's index: build it now, refresh daily.
+sudo systemctl enable --now plocate-updatedb.timer
+sudo updatedb
 
 # ── 2. Fonts ──────────────────────────────────────────────────────────────
 # install.sh fetches the brand's faces (tokens.toml [type]) itself, skipping
@@ -43,8 +48,9 @@ cat <<'EOF'
   ┌─ next ────────────────────────────────────────────────┐
   │  Start the desktop from this TTY:                      │
   │      start-hyprland                                    │
-  │  SUPER+Return = kitty      SUPER+Space = launcher      │
+  │  SUPER+Return = kitty      tap SUPER = search          │
   │  SUPER+comma = settings    SUPER+Q = close window      │
-  │  SUPER+E = files (yazi)      SUPER+L = lock             │
+  │  SUPER+E = files (yazi)    SUPER+L = lock              │
+  │  SUPER+C = live captions   SUPER+SHIFT+C = source     │
   └────────────────────────────────────────────────────────┘
 EOF

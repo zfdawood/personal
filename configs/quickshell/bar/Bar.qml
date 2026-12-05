@@ -6,7 +6,8 @@ import ".."
 // One bar per screen: a parchment card lying on the desk, like the windows
 // below it — same cut corners, same bevel lit from the top left, same hard
 // shadow, same 8px gap. Click the clock for settings.
-// Left: workspaces. Center: date and time. Right: cpu / ram / vol meters.
+// Left: workspaces. Center: date and time. Right: captions (when on), then
+// cpu / ram / vol meters.
 Scope {
     Variants {
         model: Quickshell.screens
@@ -70,6 +71,22 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Theme.groupGap
 
+                        // Live captions are on: "cc", and what they listen to.
+                        // Click to turn them off (SUPER+C toggles, SUPER+SHIFT+C
+                        // changes the source).
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: Captions.active
+                            text: "cc " + Captions.sourceNames[Captions.source]
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize
+                            color: Captions.statusIsError ? Theme.alert : Theme.textPrimary
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Captions.toggle()
+                            }
+                        }
                         BarMeter {
                             label: "cpu"
                             value: Sys.cpu

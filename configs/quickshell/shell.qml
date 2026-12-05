@@ -14,6 +14,7 @@ import "menus" as Overlay
 //   SettingsPanel SUPER+comma, or click the clock
 //   ColorPanel   Settings → Colors: edits tokens.toml (tools/palette.py)
 //   Lock         SUPER+L, idle, before sleep (the login card, on PAM)
+//   CaptionStrip SUPER+C: live captions (Captions.qml runs tools/captions.py)
 //   (greeter.qml is a second entry point: the same card at boot, on greetd)
 Scope {
     id: root
@@ -23,4 +24,5 @@ Scope {
     Overlay.SettingsPanel {}
     Overlay.ColorPanel {}
     Lock {}
+    CaptionStrip {}
 }

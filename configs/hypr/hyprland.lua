@@ -139,6 +139,13 @@ hl.bind(key("E"),      hl.dsp.exec_cmd(term .. " --class yazi -e yazi"))   -- fi
 hl.bind(key("V"),      hl.dsp.window.float({ action = "toggle" }))
 hl.bind(key("F"),      hl.dsp.window.fullscreen())
 hl.bind(key("Space"),  hl.dsp.exec_cmd("quickshell ipc call launcher toggle"))
+-- Tap SUPER alone for the same search. A release bind on the modifier itself
+-- only fires when nothing else was pressed in between, so SUPER+E etc. don't.
+hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("quickshell ipc call launcher toggle"), { release = true })
+-- Live captions (Captions.qml + captions.py): SUPER+C on/off, SUPER+SHIFT+C
+-- cycles what they listen to: computer audio → room mic → both.
+hl.bind(key("C"),         hl.dsp.exec_cmd("quickshell ipc call captions toggle"))
+hl.bind(key("SHIFT + C"), hl.dsp.exec_cmd("quickshell ipc call captions cycleSource"))
 hl.bind(key("comma"),  hl.dsp.exec_cmd("quickshell ipc call settings toggle"))
 -- Lock: Quickshell's login card (Lock.qml). Through logind, so hypridle and
 -- anything else that locks the session all land in the same place.

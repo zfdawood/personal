@@ -55,6 +55,10 @@ Things whose absence you'd notice on day one.
 - [ ] **Cursor theme**: consistent cursor across apps (`hyprcursor` /
       `XCURSOR_THEME`)
 - [x] **Launcher**: Quickshell, on the same low-poly cards (SUPER+Space)
+- [~] **Search**: files (plocate) in the launcher, and tap SUPER to open it.
+      Not yet tried in a live session
+- [~] **Live captions**: CaptionStrip.qml + tools/captions.py (SUPER+C).
+      The recognizer is tested on the host; the strip not yet in a live session
 
 ## Tier 2: soon after
 
@@ -76,6 +80,13 @@ Rough edges that become annoying within a week.
 - [x] **File manager**: yazi in kitty on `SUPER+E`, themed from the editor
       tokens (GTK file pickers are still the "GTK / Qt apps" item)
 - [x] **Palette editing**: Settings → Colors writes tokens.toml, checked live
+- [ ] **Caption model choice**, for weaker machines: Nemotron 0.6B needs
+      ~1 GB RAM and ran at 0.17× real time on 2 threads of a Ryzen 5 3600, so a
+      CPU much slower than that falls behind. Offer the two smaller streaming
+      models measured alongside it (fast-conformer 480ms int8: 22.7%
+      conversational WER, 0.07×; Kroko 2025-08-06: 20.3%, 0.03×; Nemotron
+      17.6%) as a setting read by `make captions` and captions.py. CPU-only
+      throughout, so no GPU of any brand is needed.
 - [ ] **Departure Mono**: fetch automatically in `install.sh` instead of
       printing instructions
 

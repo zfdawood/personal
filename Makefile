@@ -1,4 +1,4 @@
-.PHONY: gen check preview hooks install colors fonts greeter site skills zed vscode
+.PHONY: gen check preview hooks install colors fonts greeter captions site skills zed vscode
 
 # Regenerate every app's colors from tokens.toml.
 gen:
@@ -36,6 +36,12 @@ fonts:
 # see install.sh --greeter). Re-run after changing tokens or the cards.
 greeter: gen
 	@./install.sh --greeter
+
+# Live captions (SUPER+C): sherpa-onnx in a venv plus the speech model, about
+# 650 MB, into ~/.local/share/cozy-archive/captions. Separate from `install`
+# for its size; safe to re-run.
+captions:
+	@./install.sh --captions
 
 # Regenerate and redeploy only the generated color files, then reload running
 # apps (and repaint the wallpaper) — the quick path after editing a color in

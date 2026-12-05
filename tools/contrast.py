@@ -120,12 +120,12 @@ TERMINAL_RULES: Mapping[str, list[Rule]] = {
 # WCAG exempts from contrast requirements.
 ROLE_RULES: list[Rule] = [
     Rule("textPrimary", "bgPrimary", AAA, "clock, workspace numbers, notifications"),
-    Rule("textSecondary", "bgPrimary", AA, "meter labels, low-urgency notifications"),
+    Rule("textSecondary", "bgPrimary", AA, "meter labels, low-urgency notifications, captions in progress"),
     Rule("onAccentSolid", "accentSolid", AA, "active workspace number"),
     Rule("focusBorder", "bgPrimary", NON_TEXT, "focused window edge, lit side"),
     Rule("focusBorderShade", "bgPrimary", NON_TEXT, "focused window edge, shaded side"),
     Rule("pencil", "bgPrimary", AA, "the clock, pencilled in"),
-    Rule("alert", "bgPrimary", AA, "login errors"),
+    Rule("alert", "bgPrimary", AA, "login and caption errors"),
     Rule("textPrimary", "bgAlt", AA, "typed text in a slot (launcher, login)"),
 ]
 

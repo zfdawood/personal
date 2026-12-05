@@ -4,6 +4,9 @@
 # runtime scripts (apply.py, wallpaper.py) into ~/.local/share/cozy-archive.
 #   ./install.sh                full install (backs up existing config dirs)
 #   ./install.sh --fonts        fetch the brand's fonts (also part of a full install)
+#   ./install.sh --captions     live captions: a Python venv with sherpa-onnx and
+#                               the speech model (~650 MB download, ~1 GB of RAM
+#                               while captions are on); not part of a full install
 #   ./install.sh --colors-only  redeploy just the generated color files after
 #                               editing tokens.toml (no backups: these files are
 #                               never hand-edited)
@@ -24,7 +27,7 @@ say() { printf '\033[38;2;201;123;61m::\033[0m %s\n' "$*"; }
 # The runtime scripts and the tokens the wallpaper is painted from.
 install_share() {
     mkdir -p "$SHARE"
-    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tokens.toml" "$SHARE/"
+    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tools/captions.py" "$REPO/tokens.toml" "$SHARE/"
     # Where tokens.toml lives, for the settings menu's color picker, which edits
     # it in place (tools/palette.py) rather than a copy.
     printf '%s\n' "$REPO" > "$SHARE/repo"
@@ -182,6 +185,42 @@ EOF
     printf '   sudo systemctl enable greetd   # takes over tty1 at the next boot\n'
     printf '   preview it now, inside the desktop: quickshell -p %s/quickshell/greeter.qml\n' "$sys_share"
 }
+
+# Live captions (tools/captions.py, SUPER+C): a venv with sherpa-onnx, and the
+# model, in ~/.local/share/cozy-archive/captions. Kept out of a full install for
+# its size. Re-running skips what's already there. The model is NVIDIA's
+# Nemotron streaming 0.6B, int8 (see captions.py for why this one).
+CAPTIONS_MODEL=sherpa-onnx-nemotron-speech-streaming-en-0.6b-int8-2026-01-14
+install_captions() {
+    local dir="$SHARE/captions"
+    install_share
+    mkdir -p "$dir"
+    if ! command -v pw-record >/dev/null 2>&1; then
+        say "pw-record not found: sudo pacman -S pipewire (captions record through it)."
+    fi
+    if [[ ! -x "$dir/venv/bin/python" ]]; then
+        say "Making a Python venv for captions"
+        python3 -m venv "$dir/venv"
+    fi
+    say "Installing sherpa-onnx"
+    "$dir/venv/bin/pip" install --quiet --upgrade sherpa-onnx numpy
+    if [[ ! -f "$dir/model/tokens.txt" ]]; then
+        say "Downloading the speech model (~650 MB)"
+        local tmp; tmp="$(mktemp -d "$dir/.model-XXXXXX")"
+        curl -fL --progress-bar \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$CAPTIONS_MODEL.tar.bz2" \
+            | tar xj -C "$tmp"
+        rm -rf "$dir/model"
+        mv "$tmp/$CAPTIONS_MODEL" "$dir/model"
+        rm -rf "$tmp"
+    fi
+    say "Captions installed. SUPER+C turns them on; SUPER+SHIFT+C picks computer / room / both."
+}
+
+if [[ "${1:-}" == "--captions" ]]; then
+    install_captions
+    exit $?
+fi
 
 if [[ "${1:-}" == "--fonts" ]]; then
     install_fonts

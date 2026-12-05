@@ -52,7 +52,20 @@ the horror, minus the clinical grey-and-red.
   workspaces are faded.
 - **Settings menu** (SUPER+comma, or click the clock): day/night, keyboard
   layout, 12/24-hour clock, and "grow new vines". Changes apply at once.
-- **App launcher** (SUPER+Space): type to filter, arrows to choose, Enter to open.
+- **Search** (tap SUPER, or SUPER+Space): apps first, then files under `~`
+  from plocate's index (hidden paths skipped; refreshed daily, so today's
+  files may be missing). Type to filter, arrows to choose, Enter to open,
+  Shift+Enter to show a file in yazi.
+- **Live captions** (SUPER+C; `make captions` once, ~650 MB): speech becomes
+  text on a card at the bottom of the screen, entirely on this machine.
+  SUPER+SHIFT+C switches what they listen to: the computer's audio (calls,
+  videos), the room's mic, or both, each speaker on their own tagged line. Words
+  the model may still revise are drawn in the secondary ink until the next pause.
+  The card is always opaque, clicks pass through it, and a `cc` tag in the bar
+  shows they're on. The model (NVIDIA's Nemotron streaming 0.6B, via
+  sherpa-onnx) was picked by measurement over two other streaming models: the
+  fewest errors on conversational speech, ~0.2× real time on two CPU threads,
+  and the last word of a sentence shows about 0.25 s after it's spoken (median).
 - **Colors** (Settings → Colors): the palette, edited in `tokens.toml` itself.
   Repaint a swatch with lightness / chroma / hue meters (OKLCH, so equal steps
   look equal) or a hex, or point a role at another swatch. Every check the
