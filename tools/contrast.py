@@ -183,6 +183,7 @@ EDITOR_RULES: list[Rule] = [
     Rule("text", "lineHighlight", AAA, "the current line"),
     Rule("onAccentSolid", "accentSolid", AA, "button and badge text"),
     Rule("accent", "background", NON_TEXT, "focus borders"),
+    Rule("accent", "background", AA, "links and accent text in GTK and Qt apps (tools/gui.py)"),
     Rule("cursor", "background", NON_TEXT, "the cursor"),
     *(Rule(k, "background", AA, "diagnostic text") for k in ("error", "warning", "success", "info")),
 ]

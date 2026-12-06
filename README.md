@@ -52,6 +52,10 @@ the horror, minus the clinical grey-and-red.
   The cpu fill wears the trans flag's five stripes (1-1-2-1-1 px). By day
   those pale colors are only 1.2–1.45:1 on the parchment slot, so the fill
   ends in a 1px mark in the primary ink, where the level is read.
+  Then the network, `wifi` with its signal or `eth` (`offline` in the alert
+  ink; click for the Wi-Fi rows), and on a laptop the battery: `bat`, or
+  `chg` on the charger, turning to the warning color at 15%, with a
+  notification at 10%.
 - **Workspaces as numerals**, with a solid bar under the active one; empty
   workspaces are faded.
 - **One settings menu** (SUPER+comma, or click the clock): day/night,
@@ -66,6 +70,11 @@ the horror, minus the clinical grey-and-red.
   - Bluetooth lists paired and nearby devices to pair, connect and forget (F),
     with battery level where the device reports it.
 - **Day ↔ night** in one step: SUPER+period.
+- **Screenshots**: Print (or SUPER+S) drags out a region, SHIFT+Print (or
+  SUPER+SHIFT+S) takes the whole monitor. Each is saved to
+  `~/Pictures/Screenshots` and copied to the clipboard; Esc cancels.
+- **Media keys** do what they say (volume, mute, mic mute, play/pause,
+  next/previous), on the lock screen too.
 - **A lighter paper for what opens on top.** The launcher, menus, panels and
   caption strip are `bgRaised`: one step (OKLab ΔL ≥ 0.05, checked) lighter
   than the papers, with their own lit lip, so they read as lying over the
@@ -105,6 +114,11 @@ the horror, minus the clinical grey-and-red.
   above 4.5:1, so it fails at any alpha below 1 until those colors get darker.
 - **One login card** for the lock screen (SUPER+L, 10 minutes idle, before
   sleep; PAM) and the boot greeter (greetd; `make greeter`). Same card, same tokens.
+- **GUI apps match.** GTK 3/4 (adw-gtk3 + libadwaita's named colors) and Qt
+  (qt6ct, Fusion) take their colors from the editor tokens, follow day/night,
+  and use the brand's faces; one Adwaita cursor everywhere. A `gtk.css` of
+  your own is moved aside once, never overwritten. Apps already open may
+  need a restart to repaint.
 - **Files** (SUPER+E): yazi in kitty, text first (`/ @ * !` markers, no icon
   font), its theme and code-preview colors generated from the editor tokens.
 
@@ -148,6 +162,9 @@ menu's day/night.)
 ## Power
 
 - **Suspend** works out of the box. hypridle locks the screen first.
+- **Left alone**, the screen dims at 9 minutes (laptop backlights), locks at
+  10, turns off at 11, and the machine suspends at 30. A playing video or a
+  call holds all of it off (`configs/hypr/hypridle.conf`).
 - **Hibernate** needs swap at least as big as your RAM, which a default Arch
   install doesn't have. Until there is, Settings shows Hibernate dimmed
   and says why. To set it up (a 16 GB machine shown; match your RAM):

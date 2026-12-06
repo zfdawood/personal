@@ -44,15 +44,30 @@ hl.monitor({
     scale    = 1,
 })
 
+-- ── GUI apps ────────────────────────────────────────────────────────────────
+-- Qt apps take their palette and fonts from qt6ct, which apply.py points at
+-- the current day/night colors (tools/gui.py); GTK apps get theirs from
+-- gtk.css and gsettings, also set by apply.py. One cursor everywhere: the
+-- same theme and size apply.py gives GTK.
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+hl.env("XCURSOR_THEME", "Adwaita")
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+
 -- ── Autostart ───────────────────────────────────────────────────────────────
 -- apply.py --startup links the right day/night files and makes sure the
 -- wallpaper for this screen size exists; Quickshell draws it, plus the bar,
 -- the launcher and the settings menu.
 local share = (os.getenv("XDG_DATA_HOME") or (os.getenv("HOME") .. "/.local/share")) .. "/cozy-archive"
 hl.on("hyprland.start", function()
-    hl.exec_cmd("python3 " .. share .. "/apply.py --startup; quickshell")
+    -- Quickshell without qt6ct: it draws every color itself from the tokens,
+    -- and a platform theme would only add a second source of fonts and colors.
+    hl.exec_cmd("python3 " .. share .. "/apply.py --startup; env -u QT_QPA_PLATFORMTHEME quickshell")
     hl.exec_cmd("mako")
     hl.exec_cmd("hypridle")       -- locks on idle and before sleep (hypridle.conf)
+    -- Shows the password prompt when an app asks for admin rights (mounting,
+    -- pkexec, installers); without an agent those requests fail silently.
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
 end)
 
 -- A border that's flat-shaded, not smoothly blended: five stops of the lit
@@ -153,6 +168,29 @@ hl.bind(key("period"), hl.dsp.exec_cmd("quickshell ipc call mode toggle"))   -- 
 -- anything else that locks the session all land in the same place.
 -- (Not SUPER+Escape: VM viewers keep that one for themselves.)
 hl.bind(key(kb.lock), hl.dsp.exec_cmd("pgrep -x hypridle >/dev/null && loginctl lock-session || quickshell ipc call lock lock"))
+
+-- Screenshots (screenshot.sh): saved to ~/Pictures/Screenshots and copied to
+-- the clipboard. Print drags out a region, SHIFT+Print takes the whole monitor;
+-- SUPER+S / SUPER+SHIFT+S do the same on keyboards without a Print key.
+local shot = share .. "/screenshot.sh"
+hl.bind("Print",          hl.dsp.exec_cmd(shot .. " region"))
+hl.bind("SHIFT + Print",  hl.dsp.exec_cmd(shot .. " screen"))
+hl.bind(key("S"),         hl.dsp.exec_cmd(shot .. " region"))
+hl.bind(key("SHIFT + S"), hl.dsp.exec_cmd(shot .. " screen"))
+
+-- Media keys. The keyboard sends XF86 keycodes, and with no desktop environment
+-- nothing acts on them unless they're bound here. `locked` keeps them working
+-- on the lock screen; `repeating` lets volume ramp while the key is held.
+-- Volume stops at 100% (-l 1).
+local sink = "@DEFAULT_AUDIO_SINK@"
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 " .. sink .. " 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume " .. sink .. " 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute " .. sink .. " toggle"),     { locked = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+hl.bind("XF86AudioPlay",        hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPause",       hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioNext",        hl.dsp.exec_cmd("playerctl next"),       { locked = true })
+hl.bind("XF86AudioPrev",        hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 -- Focus (vim positions for the chosen keyboard, + arrows)
 for _, pair in ipairs({

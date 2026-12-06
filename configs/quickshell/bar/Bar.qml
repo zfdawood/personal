@@ -7,7 +7,8 @@ import ".."
 // below it — same cut corners, same bevel lit from the top left, same hard
 // shadow, same 8px gap. Click the clock for settings.
 // Left: workspaces. Center: date and time. Right: captions (when on), then
-// cpu (in the trans flag's colors) / ram / vol meters.
+// cpu (in the trans flag's colors) / ram / vol meters, then the network and,
+// on a laptop, the battery.
 Scope {
     Variants {
         model: Quickshell.screens
@@ -106,6 +107,40 @@ Scope {
                             label: "vol"
                             value: Audio.muted ? 0 : Audio.volume
                             fillColor: Audio.muted ? Theme.textTertiary : Theme.media
+                        }
+                        // "wifi" with its signal, "eth" full, or "offline" in
+                        // the alert ink over an empty slot. The fill takes the
+                        // warning color when connected but the internet isn't
+                        // reachable (Net.qml). Click for the Wi-Fi rows of the
+                        // settings menu (= SUPER+W). Wrapped in an Item so the
+                        // click area covers the meter instead of joining its Row.
+                        Item {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: netMeter.implicitWidth
+                            height: netMeter.implicitHeight
+                            BarMeter {
+                                id: netMeter
+                                label: Net.kind === "wired" ? "eth" : Net.kind === "wifi" ? "wifi" : "offline"
+                                labelColor: Net.kind === "offline" ? Theme.alert : Theme.textSecondary
+                                value: Net.strength
+                                fillColor: Net.limited ? Theme.warning : Theme.accent
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Menus.openSettingsAt("wifi")
+                            }
+                        }
+                        // Laptops only. "bat" on battery, "chg" on the charger;
+                        // the fill turns to the warning color at 15% on battery
+                        // and the label to the alert ink (Power.qml also sends a
+                        // notification at 10%).
+                        BarMeter {
+                            visible: Power.present
+                            label: Power.plugged ? "chg" : "bat"
+                            labelColor: Power.low ? Theme.alert : Theme.textSecondary
+                            value: Power.level
+                            fillColor: Power.low ? Theme.warning : Power.plugged ? Theme.good : Theme.accent
                         }
 
                     }

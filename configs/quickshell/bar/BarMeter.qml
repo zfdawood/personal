@@ -9,6 +9,7 @@ Row {
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
     property string label: ""
+    property color labelColor: Theme.textSecondary
     property real value: 0.0                 // 0.0–1.0
     property color fillColor: Theme.accent
     // Horizontal bands instead of one color, top to bottom (e.g. a flag).
@@ -28,7 +29,7 @@ Row {
     Text {
         anchors.verticalCenter: parent.verticalCenter
         text: meter.label
-        color: Theme.textSecondary
+        color: meter.labelColor
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize
     }

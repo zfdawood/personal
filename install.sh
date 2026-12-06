@@ -30,10 +30,26 @@ say() { printf '\033[38;2;201;123;61m::\033[0m %s\n' "$*"; }
 # The runtime scripts and the tokens the wallpaper is painted from.
 install_share() {
     mkdir -p "$SHARE"
-    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tools/captions.py" "$REPO/tokens.toml" "$SHARE/"
+    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tools/captions.py" "$REPO/tools/screenshot.sh" "$REPO/tokens.toml" "$SHARE/"
     # Where tokens.toml lives, for the settings menu's color picker, which edits
     # it in place (tools/palette.py) rather than a copy.
     printf '%s\n' "$REPO" > "$SHARE/repo"
+}
+
+# GTK apps' colors (tools/gui.py). Not a whole-folder install like the others:
+# gtk-3.0 and gtk-4.0 also hold things that aren't ours (file-chooser
+# bookmarks, settings.ini), so only the color files go in, and apply.py links
+# gtk.css to the current mode's. A gtk.css of your own is moved aside, once.
+install_gtk() {
+    local v
+    mkdir -p "$DEST/gtk-4.0" "$DEST/gtk-3.0"
+    cp "$SRC"/gtk-4.0/colors-*.css "$DEST/gtk-4.0/"
+    for v in gtk-3.0 gtk-4.0; do
+        if [[ -e "$DEST/$v/gtk.css" && ! -L "$DEST/$v/gtk.css" ]]; then
+            say "Backing up your $DEST/$v/gtk.css -> gtk.css.bak-$STAMP"
+            mv "$DEST/$v/gtk.css" "$DEST/$v/gtk.css.bak-$STAMP"
+        fi
+    done
 }
 
 # tokens.toml's `mode` wins on every install: copy it into settings.json so the
@@ -302,6 +318,8 @@ fi
 if [[ "${1:-}" == "--colors-only" ]]; then
     # Apps added since the last full install get their directory here.
     [[ -d "$DEST/hypr" && ! -d "$DEST/yazi" ]] && cp -r "$SRC/yazi" "$DEST/yazi" && say "Installed yazi"
+    [[ -d "$DEST/hypr" && ! -d "$DEST/qt6ct" ]] && cp -r "$SRC/qt6ct" "$DEST/qt6ct" && say "Installed qt6ct"
+    [[ -d "$DEST/hypr" ]] && install_gtk
     # gen.py --list is relative to the repo: configs/… is the desktop (deployed
     # here); web/ and editors/ are read in place or copied by `make zed`/`vscode`.
     while IFS= read -r path; do
@@ -357,7 +375,7 @@ prune_backups() {
     say "Removed $drop old backups of $target (kept the first and the newest $KEEP_BACKUPS)"
 }
 
-for dir in hypr quickshell kitty mako yazi; do
+for dir in hypr quickshell kitty mako yazi qt6ct; do
     target="$DEST/$dir"
     # Symlinks (e.g. stow-managed dotfiles) are moved aside too, not deleted.
     if [[ -e "$target" || -L "$target" ]]; then
@@ -369,6 +387,8 @@ for dir in hypr quickshell kitty mako yazi; do
     say "Installing $dir"
     cp -r "$SRC/$dir" "$target"
 done
+
+install_gtk
 
 # ── Settings: created once, then yours ──────────────────────────────────────
 if [[ ! -f "$DEST/cozy-archive/settings.json" ]]; then

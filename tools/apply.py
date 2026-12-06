@@ -10,6 +10,9 @@ only switches links and regenerates nothing but the wallpaper:
 
     mode           kitty/colors.conf → colors-<mode>.conf, mako/config → config-<mode>,
                    yazi/theme.toml → theme-<mode>.toml,
+                   gtk-{3,4}.0/gtk.css → gtk-4.0/colors-<mode>.css,
+                   qt6ct/colors/cozy-archive.conf → cozy-archive-<mode>.conf,
+                   GTK's theme and dark preference (gsettings),
                    hypr/settings.lua (Hyprland picks its colors), wallpaper
     keyboard       hypr/settings.lua (layout + focus keys)
     clock24h       read by Quickshell straight from settings.json
@@ -32,6 +35,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import wallpaper  # noqa: E402
+import tokens  # noqa: E402
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "cozy-archive"
@@ -73,6 +77,95 @@ def write_hypr_settings(s: dict) -> None:
     path = CONFIG / "hypr" / "settings.lua"
     if not path.exists() or path.read_text() != lua:
         path.write_text(lua)
+
+
+# GUI apps. GTK and Qt pick fonts and the cursor from here; colors come from
+# the generated files (tools/gui.py). Same cursor as Hyprland's (hyprland.lua).
+CURSOR = ("Adwaita", 24)
+UI_SIZE = 11      # pt, for GTK and Qt app text
+
+
+def first_family(stack: str) -> str:
+    return stack.split(",")[0].strip().strip("\"'")
+
+
+def link_gtk(mode: str) -> None:
+    """gtk.css for GTK 4 and 3 → this mode's colors. A gtk.css that is a real
+    file is someone's own: install.sh moves it aside once, and this never
+    replaces one."""
+    colors = CONFIG / "gtk-4.0" / f"colors-{mode}.css"
+    if not colors.exists():
+        return
+    for version, target in (("gtk-4.0", colors.name), ("gtk-3.0", f"../gtk-4.0/{colors.name}")):
+        link = CONFIG / version / "gtk.css"
+        if link.exists() and not link.is_symlink():
+            continue
+        link.parent.mkdir(parents=True, exist_ok=True)
+        relink(link, target)
+
+
+def gsettings(mode: str) -> None:
+    """GTK's theme (adw-gtk3 for GTK 3 apps), the dark preference libadwaita
+    apps and browsers follow, fonts and the cursor. Read live by running apps."""
+    t = tokens.load(HERE / "tokens.toml")
+    dark = mode == "dark"
+    values = {
+        "gtk-theme": "adw-gtk3-dark" if dark else "adw-gtk3",
+        "color-scheme": "prefer-dark" if dark else "prefer-light",
+        "font-name": f"{first_family(t.type['head'])} {UI_SIZE}",
+        "document-font-name": f"{first_family(t.type['text'])} {UI_SIZE}",
+        "monospace-font-name": f"{first_family(t.type['mono'])} {UI_SIZE}",
+        "cursor-theme": CURSOR[0],
+        "cursor-size": str(CURSOR[1]),
+    }
+    for key, value in values.items():
+        try:
+            subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", key, value],
+                           capture_output=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            return      # no gsettings (glib2) or no dconf: nothing to do
+
+
+def qt_font(family: str) -> str:
+    """A QFont in the string form Qt 6 writes: family, size in points, then
+    the defaults (normal weight, upright, no decorations)."""
+    return f'"{family},{UI_SIZE},-1,5,400,0,0,0,0,0,0,0,0,0,0,1"'
+
+
+def write_qt6ct(mode: str) -> None:
+    """qt6ct.conf: the palette link, Fusion (which draws with the palette),
+    and fonts. Only these keys; anything set from qt6ct's own window stays."""
+    import configparser
+    folder = CONFIG / "qt6ct"
+    if not (folder / "colors" / f"cozy-archive-{mode}.conf").exists():
+        return
+    relink(folder / "colors" / "cozy-archive.conf", f"cozy-archive-{mode}.conf")
+    t = tokens.load(HERE / "tokens.toml")
+    conf = configparser.ConfigParser(interpolation=None)
+    conf.optionxform = str                      # keep Qt's key case
+    path = folder / "qt6ct.conf"
+    try:
+        conf.read(path)
+    except configparser.Error:
+        conf = configparser.ConfigParser(interpolation=None)
+        conf.optionxform = str
+    for section, values in {
+        "Appearance": {
+            "color_scheme_path": str(folder / "colors" / "cozy-archive.conf"),
+            "custom_palette": "true",
+            "style": "Fusion",
+        },
+        "Fonts": {
+            "general": qt_font(first_family(t.type["head"])),
+            "fixed": qt_font(first_family(t.type["mono"])),
+        },
+    }.items():
+        if not conf.has_section(section):
+            conf.add_section(section)
+        for k, v in values.items():
+            conf.set(section, k, v)
+    with open(path, "w") as f:
+        conf.write(f, space_around_delimiters=False)
 
 
 def screen_size() -> tuple[int, int]:
@@ -121,6 +214,10 @@ def main(argv: list[str]) -> int:
         relink(CONFIG / "yazi" / "theme.toml", f"theme-{mode}.toml")   # read when yazi starts
     if (CONFIG / "hypr").is_dir():
         write_hypr_settings(s)
+    link_gtk(mode)
+    gsettings(mode)
+    if (CONFIG / "qt6ct").is_dir():
+        write_qt6ct(mode)
     ensure_wallpaper(s)
     if "--startup" not in argv:
         reload_running()

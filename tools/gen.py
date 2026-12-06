@@ -19,6 +19,7 @@ from string import Template
 from typing import Callable, Mapping
 
 import brand
+import gui
 import yazi
 from tokens import MODES, REPO, Tokens, load
 
@@ -113,6 +114,9 @@ OUTPUTS: dict[Path, Callable[[Tokens], str]] = {
     **{CONFIGS / "mako" / f"config-{m}": partial(mako, mode=m) for m in MODES},
     **{CONFIGS / "yazi" / f"theme-{m}.toml": partial(yazi.theme, mode=m) for m in MODES},
     **{CONFIGS / "yazi" / f"syntax-{m}.tmTheme": partial(yazi.tmtheme, mode=m) for m in MODES},
+    # GUI apps (tools/gui.py): GTK 3/4 through libadwaita's named colors, Qt through qt6ct.
+    **{CONFIGS / "gtk-4.0" / f"colors-{m}.css": partial(gui.gtk_css, mode=m) for m in MODES},
+    **{CONFIGS / "qt6ct" / "colors" / f"cozy-archive-{m}.conf": partial(gui.qt6ct_colors, mode=m) for m in MODES},
     CONFIGS / "hypr" / "colors.lua": hypr,
     CONFIGS / "quickshell" / "Tokens.qml": tokens_qml,
     CONFIGS / "cozy-archive" / "settings.json": settings,

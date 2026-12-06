@@ -35,7 +35,11 @@ sudo pacman -Syu --needed --noconfirm \
     ttf-jetbrains-mono noto-fonts \
     pipewire wireplumber pipewire-pulse \
     ripgrep xdg-utils \
-    networkmanager bluez bluez-utils polkit
+    networkmanager bluez bluez-utils polkit hyprpolkitagent \
+    xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
+    wl-clipboard grim slurp libnotify playerctl \
+    upower brightnessctl \
+    adw-gtk-theme qt6ct adwaita-cursors dconf
 
 # ── 2. The desktop ────────────────────────────────────────────────────────
 # Configs, the brand's fonts, the editor themes for editors it finds.
@@ -74,5 +78,6 @@ $( if ((greeter)); then
   │  SUPER+E = files (yazi)    SUPER+L = lock              │
   │  SUPER+C = live captions   SUPER+SHIFT+C = source      │
   │  SUPER+period = day/night  SUPER+M = power, W = Wi-Fi  │
+  │  Print / SUPER+S = screenshot (SHIFT: whole monitor)   │
   └────────────────────────────────────────────────────────┘
 EOF
