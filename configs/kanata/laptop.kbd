@@ -1,0 +1,79 @@
+;; Cozy Archive: the laptop's built-in keyboard, remapped by kanata.
+;; Installed by `make keyboard` to /etc/cozy-archive/laptop.kbd and run from
+;; boot by cozy-kanata.service, so the login card and the TTYs get it too.
+;;
+;; It makes this one keyboard behave like a firmware-Dvorak one, which is what
+;; the "dvorak-native" keyboard setting expects: Hyprland doesn't remap again,
+;; so a QMK/ZMK Dvorak keyboard plugged in alongside still types correctly.
+;;
+;;   Dvorak             the whole board (the letters below are Dvorak's)
+;;   Caps tap           Esc
+;;   Caps hold          Ctrl, except:
+;;     Caps + d h t n     left down up right (where vim's h j k l physically are)
+;;     Caps + -           :  (the key right of s; for vim's command line)
+;;   Shift+Space        Super while both are held, if pressed together
+;;
+;; The Caps Lock light never comes on: it shows the lock state, and nothing
+;; here ever sends Caps Lock, so the state never changes.
+;;
+;; Key names in defsrc are physical QWERTY positions; the layers say what each
+;; position sends. Check a change with `kanata --check --cfg <this file>`.
+
+(defcfg
+  ;; Only the built-in keyboard (the i8042 PS/2 controller); never an external one.
+  linux-dev /dev/input/by-path/platform-i8042-serio-0-event-kbd
+  ;; Keys left out of defsrc (Fn row, arrows, Ctrl…) still pass through
+  ;; kanata, so pressing one counts as "another key" for Caps's tap-or-hold.
+  process-unmapped-keys yes
+  ;; Required by defchordsv2.
+  concurrent-tap-hold yes
+  ;; After any other key, chords are ignored for this long, so Shift+Space
+  ;; while typing ("end. The") is never read as Super. Pause, then chord.
+  chords-v2-min-idle 150
+)
+
+(defsrc
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  caps a    s    d    f    g    h    j    k    l    ;    '    ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  spc
+)
+
+(defalias
+  ;; tap-hold-release: Caps counts as held once another key is pressed AND
+  ;; released inside it, so rolling quickly from Esc into the next letter
+  ;; (vim) still types Esc, then the letter. Held 200 ms alone: Ctrl anyway.
+  cap (tap-hold-release 200 200 esc (multi lctl (layer-while-held nav)))
+  ;; Inside the nav layer Ctrl is down, so these let go of Ctrl (only Ctrl:
+  ;; Shift stays, so Caps+Shift+d selects leftwards) while they send their key.
+  lf  (unmod (lctl) left)
+  dn  (unmod (lctl) down)
+  up  (unmod (lctl) up)
+  rt  (unmod (lctl) right)
+  col (unmod (lctl) lsft ;)
+)
+
+(deflayer dvorak
+  grv  1    2    3    4    5    6    7    8    9    0    [    ]    bspc
+  tab  '    ,    .    p    y    f    g    c    r    l    /    =    \
+  @cap a    o    e    u    i    d    h    t    n    s    -    ret
+  lsft ;    q    j    k    x    b    m    w    v    z    rsft
+  spc
+)
+
+;; Caps held: Ctrl + whatever the Dvorak layer sends (_), except five keys.
+(deflayer nav
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    @lf  @dn  @up  @rt  _    @col _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _
+)
+
+;; Either Shift with Space, pressed within 60 ms of each other: Super, held
+;; until both are up. Tapped alone it's a tap of Super, which opens search.
+(defchordsv2
+  (lsft spc) lmet 60 all-released ()
+  (rsft spc) lmet 60 all-released ()
+)

@@ -1,4 +1,4 @@
-.PHONY: gen check preview hooks install colors fonts greeter captions system site skills zed vscode
+.PHONY: gen check preview hooks install colors fonts greeter captions system keyboard site skills zed vscode
 
 # Regenerate every app's colors from tokens.toml.
 gen:
@@ -42,6 +42,12 @@ greeter: gen
 # BlueZ, and NetworkManager unless another network service is in charge.
 system:
 	@./install.sh --system
+
+# The laptop's built-in keyboard (sudo): kanata as a system service, from boot.
+# Dvorak, Caps = Esc/Ctrl, Shift+Space = Super (configs/kanata/laptop.kbd).
+# Does nothing on a machine without a built-in keyboard.
+keyboard:
+	@./install.sh --keyboard
 
 # Live captions (SUPER+C): sherpa-onnx in a venv plus the speech model, about
 # 650 MB, into ~/.local/share/cozy-archive/captions. Separate from `install`

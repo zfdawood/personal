@@ -27,6 +27,8 @@ fi
 command -v pacman >/dev/null || { echo "setup.sh is for Arch (pacman not found)." >&2; exit 1; }
 
 # ── 1. Packages (Quickshell is in [extra] now; no AUR build needed) ───────
+# chromium is for calls: Teams has no Linux app, and its web app and Zoom's
+# share the screen through xdg-desktop-portal-hyprland.
 c "Updating + installing packages (needs sudo)…"
 sudo pacman -Syu --needed --noconfirm \
     hyprland quickshell kitty mako python yazi file hypridle greetd \
@@ -38,6 +40,7 @@ sudo pacman -Syu --needed --noconfirm \
     networkmanager bluez bluez-utils polkit hyprpolkitagent \
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     wl-clipboard grim slurp libnotify playerctl \
+    chromium \
     upower brightnessctl \
     adw-gtk-theme qt6ct adwaita-cursors dconf
 
@@ -50,6 +53,12 @@ make -C "$REPO" install
 # Bluetooth off cleanly before sleep (hearing aids), BlueZ, NetworkManager.
 c "Installing system services"
 make -C "$REPO" system
+
+# ── 3b. Laptop keyboard ──────────────────────────────────────────────────
+# kanata on the built-in keyboard (skipped on a desktop): Dvorak, Caps =
+# Esc/Ctrl, Shift+Space = Super, from boot so the login card gets it too.
+c "Setting up the laptop keyboard"
+make -C "$REPO" keyboard
 
 # ── 4. Live captions ──────────────────────────────────────────────────────
 if ((captions)); then

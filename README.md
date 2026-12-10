@@ -202,6 +202,24 @@ The lock screen and the boot greeter are one card (`LoginCard.qml`):
   systemctl disable greetd` undoes it). Re-run `make greeter` after changing
   tokens or the card.
 
+## Laptop keyboard
+
+`make keyboard` (sudo, and part of `setup.sh`) runs [kanata](https://github.com/jtroo/kanata)
+on the laptop's built-in keyboard from boot (`configs/kanata/laptop.kbd`, as `cozy-kanata.service`):
+
+| Key | Does |
+|---|---|
+| every letter | Dvorak, so the built-in keyboard behaves like a firmware-Dvorak one |
+| Caps, tapped | Esc |
+| Caps, held | Ctrl, except Caps + `d h t n` = arrows (vim's h j k l positions) and Caps + `-` = `:` |
+| Shift + Space, together | Super, while held (only after a 150 ms pause in typing, so prose never triggers it) |
+
+Keep the keyboard setting on `dvorak-native`: kanata already types Dvorak, so Hyprland must not
+remap again, and an external QMK/ZMK Dvorak keyboard keeps working beside it. Only the built-in
+keyboard is grabbed, and a machine without one skips the step. The Caps Lock light stays off,
+since Caps Lock is never sent. If kanata stops, the keyboard is plain QWERTY again; hold Left
+Ctrl + Space + Esc to stop it on purpose.
+
 **To change a color, edit `tokens.toml`, then `make` (and `make colors` to
 deploy).** Quickshell, Hyprland,
 kitty and mako all derive from it; no hex codes are hardcoded anywhere else.

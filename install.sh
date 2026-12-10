@@ -7,6 +7,8 @@
 #   ./install.sh --system       system services (sudo): Bluetooth off cleanly before
 #                               sleep, BlueZ, and NetworkManager if nothing else
 #                               manages the network
+#   ./install.sh --keyboard     the laptop's built-in keyboard (sudo): kanata, from
+#                               boot; skipped on a machine without one
 #   ./install.sh --captions     live captions: a Python venv with sherpa-onnx and
 #                               the speech model (~650 MB download, ~1 GB of RAM
 #                               while captions are on); not part of a full install
@@ -295,8 +297,61 @@ install_system() {
     say "System services installed."
 }
 
+# The laptop's built-in keyboard (configs/kanata/laptop.kbd, needs sudo): Dvorak,
+# Caps as Esc/Ctrl with arrows, Shift+Space as Super. kanata isn't in Arch's
+# repos, so the release is pinned and checked against its sha256 (from the
+# release's sha256sums); bump both together. It's the build without the `cmd`
+# action, so the config can't run commands. Machines without a built-in PS/2
+# keyboard (a desktop) skip all of this: an external keyboard is never touched.
+KANATA_VERSION=1.12.0
+KANATA_SHA256=0bedd91567c5d7c54679061baadc37e4f83fb71750003999bc1d11f2c9754f36
+KANATA_DEV=/dev/input/by-path/platform-i8042-serio-0-event-kbd
+install_keyboard() {
+    if [[ ! -e "$KANATA_DEV" ]]; then
+        say "No built-in laptop keyboard ($KANATA_DEV): nothing to remap, skipped."
+        return 0
+    fi
+    if [[ "$(/usr/local/bin/kanata --version 2>/dev/null)" != *"$KANATA_VERSION"* ]]; then
+        say "Downloading kanata $KANATA_VERSION"
+        # Global, not local: the EXIT trap runs after this function has returned.
+        KANATA_TMP="$(mktemp -d)"
+        trap 'rm -rf "${KANATA_TMP:-}"' EXIT
+        curl -fsSL -o "$KANATA_TMP/kanata.zip" \
+            "https://github.com/jtroo/kanata/releases/download/v$KANATA_VERSION/linux-binaries-x64.zip"
+        if ! echo "$KANATA_SHA256  $KANATA_TMP/kanata.zip" | sha256sum -c --quiet -; then
+            say "The kanata download doesn't match its pinned sha256: not installed." >&2
+            return 1
+        fi
+        python3 -I -m zipfile -e "$KANATA_TMP/kanata.zip" "$KANATA_TMP/x"
+        sudo install -m 755 "$KANATA_TMP/x/kanata_linux_x64" /usr/local/bin/kanata
+    fi
+    # A config kanata rejects would leave the keyboard plain QWERTY: stop here instead.
+    /usr/local/bin/kanata --check --cfg "$SRC/kanata/laptop.kbd" >/dev/null
+
+    say "Installing the laptop keyboard service (sudo)…"
+    getent group uinput >/dev/null || sudo groupadd --system uinput
+    sudo install -D -m 644 "$SRC/system/99-cozy-uinput.rules" /etc/udev/rules.d/99-cozy-uinput.rules
+    echo uinput | sudo tee /etc/modules-load.d/cozy-uinput.conf >/dev/null
+    sudo modprobe uinput
+    sudo udevadm control --reload-rules
+    sudo udevadm trigger --name-match=uinput
+    sudo install -D -m 644 "$SRC/kanata/laptop.kbd" /etc/cozy-archive/laptop.kbd
+    sudo install -D -m 644 "$SRC/system/cozy-kanata.service" /etc/systemd/system/cozy-kanata.service
+    sudo systemctl daemon-reload
+    sudo systemctl enable cozy-kanata.service
+    sudo systemctl restart cozy-kanata.service
+    say "Laptop keyboard on: Dvorak, Caps = Esc/Ctrl (+ d h t n arrows, - colon), Shift+Space = Super."
+    printf '   Keep the keyboard setting (SUPER+comma) on "dvorak-native": kanata already types Dvorak.\n'
+    printf '   If it misbehaves: hold Left Ctrl+Space+Esc, or sudo systemctl disable --now cozy-kanata\n'
+}
+
 if [[ "${1:-}" == "--system" ]]; then
     install_system
+    exit $?
+fi
+
+if [[ "${1:-}" == "--keyboard" ]]; then
+    install_keyboard
     exit $?
 fi
 

@@ -1,0 +1,23 @@
+# Installed by cozy-archive's `make keyboard`. kanata remaps the laptop's
+# built-in keyboard (configs/kanata/laptop.kbd) from boot, so the login card
+# and the TTYs get Dvorak too, not only the desktop.
+#
+# It runs as a throwaway user (DynamicUser) that may only read keyboards
+# (input) and create the remapped one (uinput), not as root. If it stops, the
+# keyboard falls back to plain, unremapped QWERTY, so a broken config can't
+# lock you out. Hold Left Ctrl + Space + Esc to make kanata quit on purpose.
+[Unit]
+Description=Cozy Archive laptop keyboard (kanata)
+Documentation=https://github.com/jtroo/kanata
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/kanata --cfg /etc/cozy-archive/laptop.kbd --no-wait
+Restart=on-failure
+RestartSec=3
+DynamicUser=yes
+SupplementaryGroups=input uinput
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
