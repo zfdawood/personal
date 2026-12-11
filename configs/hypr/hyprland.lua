@@ -120,6 +120,13 @@ hl.config({
         preserve_split = true,
     },
 
+    -- Scrolling is only used as "three columns" (SUPER+Tab), so its width is
+    -- set here: a workspace rule's layout_opts doesn't reach it (checked on
+    -- 0.57.2; centered master's orientation does).
+    scrolling = {
+        column_width = 1 / 3,
+    },
+
     misc = {
         disable_hyprland_logo    = true,
         disable_splash_rendering = true,
@@ -212,6 +219,73 @@ for i = 1, 5 do
     hl.bind(key(i),              hl.dsp.focus({ workspace = i }))
     hl.bind(key("SHIFT + " .. i), hl.dsp.window.move({ workspace = i }))
 end
+
+-- Layout per workspace: SUPER+Tab steps the focused workspace through these,
+-- SUPER+SHIFT+Tab back. Other workspaces keep theirs. On 1920 px:
+--   dwindle   each new window halves the focused one (the default)
+--   columns   three 640 px full-height columns; more scroll in sideways
+--   center    a main window in the middle, stacks either side (432|1056|432);
+--             only once there are 3 windows, before that main + one stack
+-- A choice is a live workspace rule, saved to the file below so login and
+-- config reloads bring it back. It's state, not a setting: SUPER+Tab is the
+-- only thing that writes it.
+local LAYOUTS = {
+    { key = "dwindle", rule = { layout = "dwindle" } },
+    { key = "columns", rule = { layout = "scrolling" } },
+    { key = "center",  rule = { layout = "master", layout_opts = { orientation = "center" } } },
+}
+local state_dir  = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/cozy-archive"
+local state_file = state_dir .. "/workspace-layouts.lua"
+
+local function layout_index(k)
+    for i, l in ipairs(LAYOUTS) do if l.key == k then return i end end
+end
+
+-- { ["2"] = "columns", … }: only workspaces off dwindle are listed.
+local ok_state, ws_layouts = pcall(dofile, state_file)
+if not ok_state or type(ws_layouts) ~= "table" then ws_layouts = {} end
+
+local function apply_layout(ws, k)
+    local rule = { workspace = ws }
+    for name, v in pairs(LAYOUTS[layout_index(k)].rule) do rule[name] = v end
+    hl.workspace_rule(rule)
+end
+
+for ws, k in pairs(ws_layouts) do
+    if layout_index(k) then apply_layout(ws, k) else ws_layouts[ws] = nil end
+end
+
+local function save_layouts()
+    os.execute("mkdir -p '" .. state_dir .. "'")
+    local names = {}
+    for ws in pairs(ws_layouts) do names[#names + 1] = ws end
+    table.sort(names)
+    local lines = { "-- Written by SUPER+Tab (hyprland.lua): each workspace's layout.", "return {" }
+    for _, ws in ipairs(names) do
+        lines[#lines + 1] = string.format("    [%q] = %q,", ws, ws_layouts[ws])
+    end
+    lines[#lines + 1] = "}"
+    -- Write beside it, then rename: a crash mid-write can't leave half a file.
+    local f = io.open(state_file .. ".tmp", "w")
+    if not f then return end
+    f:write(table.concat(lines, "\n"), "\n")
+    f:close()
+    os.rename(state_file .. ".tmp", state_file)
+end
+
+local function step_layout(step)
+    local ws = hl.get_active_workspace()
+    if not ws or ws.special or not ws.id then return end
+    local id   = tostring(ws.id)
+    local i    = layout_index(ws_layouts[id] or "dwindle")
+    local next = LAYOUTS[(i - 1 + step) % #LAYOUTS + 1].key
+    apply_layout(id, next)
+    ws_layouts[id] = next ~= "dwindle" and next or nil
+    save_layouts()
+end
+
+hl.bind(key("Tab"),         function() step_layout(1) end)
+hl.bind(key("SHIFT + Tab"), function() step_layout(-1) end)
 
 -- Mouse drag move/resize
 hl.bind(key("mouse:272"), hl.dsp.window.drag(),   { mouse = true })

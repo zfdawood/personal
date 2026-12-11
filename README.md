@@ -70,6 +70,12 @@ the horror, minus the clinical grey-and-red.
   - Bluetooth lists paired and nearby devices to pair, connect and forget (F),
     with battery level where the device reports it.
 - **Day ↔ night** in one step: SUPER+period.
+- **Windows**: SUPER+direction (D H T N, or arrows) moves focus, SUPER+SHIFT+direction
+  swaps with the neighbour that way, SUPER+SHIFT+1–5 sends a window to a workspace.
+- **A layout per workspace**: SUPER+Tab steps the focused workspace through dwindle
+  (each window halves the last), three columns, and a centered main window with
+  stacks either side; SUPER+SHIFT+Tab steps back. Remembered across logins in
+  `~/.local/state/cozy-archive/workspace-layouts.lua`.
 - **Screenshots**: Print (or SUPER+S) drags out a region, SHIFT+Print (or
   SUPER+SHIFT+S) takes the whole monitor. Each is saved to
   `~/Pictures/Screenshots` and copied to the clipboard; Esc cancels.
