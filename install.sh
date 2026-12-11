@@ -32,7 +32,7 @@ say() { printf '\033[38;2;201;123;61m::\033[0m %s\n' "$*"; }
 # The runtime scripts and the tokens the wallpaper is painted from.
 install_share() {
     mkdir -p "$SHARE"
-    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tools/captions.py" "$REPO/tools/screenshot.sh" "$REPO/tokens.toml" "$SHARE/"
+    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tools/captions.py" "$REPO/tools/screenshot.sh" "$REPO/tools/zed-here.sh" "$REPO/tokens.toml" "$SHARE/"
     # Where tokens.toml lives, for the settings menu's color picker, which edits
     # it in place (tools/palette.py) rather than a copy.
     printf '%s\n' "$REPO" > "$SHARE/repo"

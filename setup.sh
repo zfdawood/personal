@@ -40,7 +40,7 @@ sudo pacman -Syu --needed --noconfirm \
     networkmanager bluez bluez-utils polkit hyprpolkitagent \
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     wl-clipboard grim slurp libnotify playerctl \
-    chromium \
+    chromium firefox zed \
     upower brightnessctl \
     adw-gtk-theme qt6ct adwaita-cursors dconf
 

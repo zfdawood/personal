@@ -159,6 +159,8 @@ hl.bind(key("Q"),      hl.dsp.window.close())
 hl.bind(key("M"),      hl.dsp.exec_cmd("quickshell ipc call settings power"))   -- settings, at lock/log out/suspend/…
 hl.bind(key("W"),      hl.dsp.exec_cmd("quickshell ipc call settings wifi"))    -- settings, at Wi-Fi (Bluetooth below)
 hl.bind(key("E"),      hl.dsp.exec_cmd(term .. " --class yazi -e yazi"))   -- files: yazi, themed from tokens
+hl.bind(key("Z"),      hl.dsp.exec_cmd(share .. "/zed-here.sh"))   -- Zed, on the focused terminal's folder
+hl.bind(key("B"),      hl.dsp.exec_cmd("firefox"))
 hl.bind(key("V"),      hl.dsp.window.float({ action = "toggle" }))
 hl.bind(key("F"),      hl.dsp.window.fullscreen())
 hl.bind(key("Space"),  hl.dsp.exec_cmd("quickshell ipc call launcher toggle"))
