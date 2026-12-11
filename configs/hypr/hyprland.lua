@@ -198,6 +198,13 @@ for _, pair in ipairs({
     { "left", "left" }, { "right", "right" }, { "up", "up" }, { "down", "down" },
 }) do
     hl.bind(key(pair[1]), hl.dsp.focus({ direction = pair[2] }))
+    -- SHIFT + the same key swaps the focused window with its neighbour that
+    -- way: dwindle has no master slot, so this is how a window reaches the
+    -- big half. Skipped where it would take the lock key (QWERTY's SHIFT+L);
+    -- SUPER+SHIFT+Right still swaps right there.
+    if "SHIFT + " .. pair[1] ~= kb.lock then
+        hl.bind(key("SHIFT + " .. pair[1]), hl.dsp.window.swap({ direction = pair[2] }))
+    end
 end
 
 -- Workspaces 1–5 (match the bar's numbered squares)
