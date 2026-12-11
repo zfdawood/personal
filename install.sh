@@ -298,7 +298,7 @@ install_system() {
 }
 
 # The laptop's built-in keyboard (configs/kanata/laptop.kbd, needs sudo): Dvorak,
-# Caps as Esc/Ctrl with arrows, Shift+Space as Super. kanata isn't in Arch's
+# Caps as Esc/Ctrl with arrows, Right Alt as Super. kanata isn't in Arch's
 # repos, so the release is pinned and checked against its sha256 (from the
 # release's sha256sums); bump both together. It's the build without the `cmd`
 # action, so the config can't run commands. Machines without a built-in PS/2
@@ -340,7 +340,7 @@ install_keyboard() {
     sudo systemctl daemon-reload
     sudo systemctl enable cozy-kanata.service
     sudo systemctl restart cozy-kanata.service
-    say "Laptop keyboard on: Dvorak, Caps = Esc/Ctrl (+ d h t n arrows, - colon), Shift+Space = Super."
+    say "Laptop keyboard on: Dvorak, Caps = Esc/Ctrl (+ d h t n arrows, - colon), Right Alt = Super."
     printf '   Keep the keyboard setting (SUPER+comma) on "dvorak-native": kanata already types Dvorak.\n'
     printf '   If it misbehaves: hold Left Ctrl+Space+Esc, or sudo systemctl disable --now cozy-kanata\n'
 }

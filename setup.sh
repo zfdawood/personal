@@ -56,7 +56,7 @@ make -C "$REPO" system
 
 # ── 3b. Laptop keyboard ──────────────────────────────────────────────────
 # kanata on the built-in keyboard (skipped on a desktop): Dvorak, Caps =
-# Esc/Ctrl, Shift+Space = Super, from boot so the login card gets it too.
+# Esc/Ctrl, Right Alt = Super, from boot so the login card gets it too.
 c "Setting up the laptop keyboard"
 make -C "$REPO" keyboard
 

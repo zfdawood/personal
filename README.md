@@ -212,7 +212,7 @@ on the laptop's built-in keyboard from boot (`configs/kanata/laptop.kbd`, as `co
 | every letter | Dvorak, so the built-in keyboard behaves like a firmware-Dvorak one |
 | Caps, tapped | Esc |
 | Caps, held | Ctrl, except Caps + `d h t n` = arrows (vim's h j k l positions) and Caps + `-` = `:` |
-| Shift + Space, together | Super, while held (only after a 150 ms pause in typing, so prose never triggers it) |
+| Right Alt | Super (tapped alone, it opens search); Space stays a plain key |
 
 Keep the keyboard setting on `dvorak-native`: kanata already types Dvorak, so Hyprland must not
 remap again, and an external QMK/ZMK Dvorak keyboard keeps working beside it. Only the built-in

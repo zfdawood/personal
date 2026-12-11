@@ -44,7 +44,7 @@ system:
 	@./install.sh --system
 
 # The laptop's built-in keyboard (sudo): kanata as a system service, from boot.
-# Dvorak, Caps = Esc/Ctrl, Shift+Space = Super (configs/kanata/laptop.kbd).
+# Dvorak, Caps = Esc/Ctrl, Right Alt = Super (configs/kanata/laptop.kbd).
 # Does nothing on a machine without a built-in keyboard.
 keyboard:
 	@./install.sh --keyboard

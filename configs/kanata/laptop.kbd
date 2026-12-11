@@ -11,7 +11,9 @@
 ;;   Caps hold          Ctrl, except:
 ;;     Caps + d h t n     left down up right (where vim's h j k l physically are)
 ;;     Caps + -           :  (the key right of s; for vim's command line)
-;;   Shift+Space        Super while both are held, if pressed together
+;;   Right Alt          Super (a real one: no timing; tapped alone, it opens
+;;                      search). Under the right thumb, beside Space, which
+;;                      stays a plain key so typing is never slowed or misread.
 ;;
 ;; The Caps Lock light never comes on: it shows the lock state, and nothing
 ;; here ever sends Caps Lock, so the state never changes.
@@ -25,11 +27,8 @@
   ;; Keys left out of defsrc (Fn row, arrows, Ctrl…) still pass through
   ;; kanata, so pressing one counts as "another key" for Caps's tap-or-hold.
   process-unmapped-keys yes
-  ;; Required by defchordsv2.
+  ;; Lets a tap-hold settle on its own while another is pending.
   concurrent-tap-hold yes
-  ;; After any other key, chords are ignored for this long, so Shift+Space
-  ;; while typing ("end. The") is never read as Super. Pause, then chord.
-  chords-v2-min-idle 150
 )
 
 (defsrc
@@ -37,7 +36,7 @@
   tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
   caps a    s    d    f    g    h    j    k    l    ;    '    ret
   lsft z    x    c    v    b    n    m    ,    .    /    rsft
-  spc
+  spc  ralt
 )
 
 (defalias
@@ -59,7 +58,7 @@
   tab  '    ,    .    p    y    f    g    c    r    l    /    =    \
   @cap a    o    e    u    i    d    h    t    n    s    -    ret
   lsft ;    q    j    k    x    b    m    w    v    z    rsft
-  spc
+  spc  lmet
 )
 
 ;; Caps held: Ctrl + whatever the Dvorak layer sends (_), except five keys.
@@ -68,12 +67,5 @@
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    @lf  @dn  @up  @rt  _    @col _
   _    _    _    _    _    _    _    _    _    _    _    _
-  _
-)
-
-;; Either Shift with Space, pressed within 60 ms of each other: Super, held
-;; until both are up. Tapped alone it's a tap of Super, which opens search.
-(defchordsv2
-  (lsft spc) lmet 60 all-released ()
-  (rsft spc) lmet 60 all-released ()
+  _    _
 )
