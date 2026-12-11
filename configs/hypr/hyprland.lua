@@ -216,11 +216,111 @@ for _, pair in ipairs({
     end
 end
 
--- Workspaces 1–5 (match the bar's numbered squares)
-for i = 1, 5 do
-    hl.bind(key(i),              hl.dsp.focus({ workspace = i }))
-    hl.bind(key("SHIFT + " .. i), hl.dsp.window.move({ workspace = i }))
+-- Workspaces: every monitor has its own 1–5, as in komorebi. Under the hood
+-- they're Hyprland workspace ids in sets of ten: monitor 0 has 1–5, monitor 1
+-- has 11–15, and so on. A monitor's number is its rank: the built-in panel
+-- (eDP-*) first, the rest left to right, so the Acer and the LG are both
+-- "the external" (bar/Workspaces.qml ranks them the same way).
+--   SUPER+1…5        workspace 1–5 of the monitor you're on
+--   SUPER+SHIFT+1…5  send the window there
+--   SUPER+A / O      focus the laptop / the external monitor
+--   SUPER+SHIFT+A/O  send the window to that monitor
+-- With the external unplugged, its workspaces land on the laptop (Hyprland
+-- moves them, and back again on replug). SUPER+O then switches the laptop to
+-- the external's set, so SUPER+1…5 reach those; SUPER+A switches back.
+local SET, PER_SET = 10, 5
+
+local function set_of(id) return (id - 1) // SET end
+local function in_set(id, s)
+    return id > 0 and set_of(id) == s and (id - 1) % SET < PER_SET
 end
+
+-- Monitors by rank: built-in panel first, then left to right.
+local function ranked()
+    local ms = {}
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.enabled then ms[#ms + 1] = m end
+    end
+    table.sort(ms, function(a, b)
+        local ai, bi = a.name:find("^eDP") ~= nil, b.name:find("^eDP") ~= nil
+        if ai ~= bi then return ai end
+        return a.x < b.x
+    end)
+    return ms
+end
+
+local function active_set()
+    local ws = hl.get_active_workspace()
+    return (ws and ws.id > 0) and set_of(ws.id) or 0
+end
+
+-- The workspace each set showed last, so switching sets lands where you were.
+local last = {}
+hl.on("workspace.active", function(ws)
+    if ws and not ws.special and ws.id > 0 then last[set_of(ws.id)] = ws.id end
+end)
+
+for i = 1, PER_SET do
+    hl.bind(key(i), function()
+        hl.dispatch(hl.dsp.focus({ workspace = active_set() * SET + i, on_current_monitor = true }))
+    end)
+    hl.bind(key("SHIFT + " .. i), function()
+        hl.dispatch(hl.dsp.window.move({ workspace = active_set() * SET + i }))
+    end)
+end
+
+-- Go to (or send the window to) monitor s. If it isn't plugged in, show its
+-- set on this monitor instead.
+local function to_monitor(s, send)
+    local target, here = ranked()[s + 1], hl.get_active_monitor()
+    if target and here and target.name ~= here.name then
+        if send then
+            hl.dispatch(hl.dsp.window.move({ monitor = target.name }))
+        else
+            hl.dispatch(hl.dsp.focus({ monitor = target.name }))
+        end
+        return
+    end
+    if active_set() == s then return end
+    local id = last[s] or s * SET + 1
+    if send then
+        hl.dispatch(hl.dsp.window.move({ workspace = id }))
+    else
+        hl.dispatch(hl.dsp.focus({ workspace = id, on_current_monitor = true }))
+    end
+end
+
+for s, k in ipairs({ "A", "O" }) do
+    hl.bind(key(k),              function() to_monitor(s - 1, false) end)
+    hl.bind(key("SHIFT + " .. k), function() to_monitor(s - 1, true) end)
+end
+
+-- A monitor that's just been plugged in shows whatever workspace Hyprland
+-- picked for it, the lowest free id (2, say), which is another monitor's set.
+-- Renumber it into its own set, windows and all. Showing another monitor's
+-- set is fine only while that monitor is unplugged (SUPER+O above).
+local function settle()
+    local ms = ranked()
+    local taken = {}
+    for _, ws in ipairs(hl.get_workspaces()) do taken[ws.id] = true end
+    for rank, m in ipairs(ms) do
+        local s, ws = rank - 1, m.active_workspace
+        local id = ws and ws.id or 0
+        local borrowed = id > 0 and ms[set_of(id) + 1] == nil and in_set(id, set_of(id))
+        if id > 0 and not ws.special and not in_set(id, s) and not borrowed then
+            for i = 1, PER_SET do
+                local new = s * SET + i
+                if not taken[new] then
+                    hl.dispatch(hl.dsp.workspace.change_id({ workspace = id, id = new }))
+                    taken[id], taken[new] = nil, true
+                    break
+                end
+            end
+        end
+    end
+end
+hl.on("hyprland.start", settle)
+hl.on("monitor.added", settle)
 
 -- Layout per workspace: SUPER+Tab steps the focused workspace through these,
 -- SUPER+SHIFT+Tab back. Other workspaces keep theirs. On 1920 px:
