@@ -125,6 +125,8 @@ install_fonts() {
 #   /usr/local/share/fonts/cozy-archive/  the brand's fonts
 #   /etc/greetd/cozy-archive.lua          a bare Hyprland that runs the greeter
 #   /etc/greetd/config.toml               points greetd at it (the old one is kept as .bak-<stamp>)
+#   /etc/pam.d/greetd                     greetd's login stack + gnome-keyring, so logging in
+#                                         unlocks the keyring (the old one is kept in /etc/greetd)
 # Re-run after changing tokens or the cards. It also enables greetd, so every
 # boot lands on the login card instead of a TTY login. If the greeter ever
 # fails to come up, Ctrl+Alt+F2 still gives a TTY; `sudo systemctl disable
@@ -184,6 +186,24 @@ vt = 1
 command = "start-hyprland -- --config /etc/greetd/cozy-archive.lua"
 user = "greeter"
 EOF
+    # greetd's own PAM stack (as the greetd package ships it) plus
+    # gnome-keyring: the auth line keeps the password you log in with, the
+    # session line starts the keyring and unlocks it with that password, so
+    # apps (Zed's sign-in, …) can keep secrets without a second prompt. Both
+    # `optional`: if the module is missing or fails, login still goes through.
+    # Arch wiki, GNOME/Keyring § "Using a display manager".
+    cat > "$stage/pam-greetd" <<'EOF'
+#%PAM-1.0
+# Written by cozy-archive's `make greeter` (install.sh --greeter).
+
+auth       required     pam_securetty.so
+auth       requisite    pam_nologin.so
+auth       include      system-local-login
+auth       optional     pam_gnome_keyring.so
+account    include      system-local-login
+session    include      system-local-login
+session    optional     pam_gnome_keyring.so auto_start
+EOF
 
     say "Installing the greeter (sudo)…"
     sudo install -d "$sys_share" /etc/greetd
@@ -196,6 +216,11 @@ EOF
         say "Kept the old /etc/greetd/config.toml as config.toml.bak-$STAMP"
     fi
     sudo install -m 644 "$stage/config.toml" /etc/greetd/config.toml
+    if [[ -f /etc/pam.d/greetd ]] && ! sudo cmp -s "$stage/pam-greetd" /etc/pam.d/greetd; then
+        sudo cp /etc/pam.d/greetd "/etc/greetd/pam.d-greetd.bak-$STAMP"
+        say "Kept the old /etc/pam.d/greetd as /etc/greetd/pam.d-greetd.bak-$STAMP"
+    fi
+    sudo install -m 644 "$stage/pam-greetd" /etc/pam.d/greetd
 
     local user_fonts="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/cozy-archive"
     if [[ -d "$user_fonts" ]]; then

@@ -41,6 +41,7 @@ sudo pacman -Syu --needed --noconfirm \
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     wl-clipboard grim slurp libnotify playerctl \
     chromium firefox zed \
+    gnome-keyring \
     upower brightnessctl \
     adw-gtk-theme qt6ct adwaita-cursors dconf
 
