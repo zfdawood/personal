@@ -4,6 +4,7 @@
 {
   "name": "site",
   "compatibility_date": "2026-11-01",
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Unknown paths get index.html, so Elm's router handles deep links and its own 404.
