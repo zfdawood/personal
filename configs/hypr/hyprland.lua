@@ -148,6 +148,10 @@ hl.animation({ leaf = "windows",    enabled = true, speed = 3, bezier = "crisp" 
 hl.animation({ leaf = "fade",       enabled = true, speed = 3, bezier = "crisp" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "crisp", style = "slide" })
 hl.animation({ leaf = "border",     enabled = true, speed = 4, bezier = "crisp" })
+-- Neighbours snap to their new size instead of animating there. Hyprland
+-- animates a resize by stretching the window's old frame across the moving
+-- box, which smears text (the existing terminal when a new one splits it).
+hl.animation({ leaf = "windowsMove", enabled = false })
 
 -- ── Keybinds ────────────────────────────────────────────────────────────────
 local mod  = "SUPER"
@@ -420,3 +424,23 @@ hl.window_rule({
     match = { class = ".*" },
     suppress_event = "maximize",
 })
+
+-- A kitty window may take focus when it asks (xdg-activation). Clicking a
+-- notification kitty sent (Claude Code's "waiting for your input") makes
+-- kitty ask; without this Hyprland only marks it urgent. Kitty only, so
+-- other apps can't pull focus away while you type.
+hl.window_rule({
+    name  = "kitty-focus-on-activate",
+    match = { class = "^kitty$" },
+    focus_on_activate = true,
+})
+
+-- ── Layer rules ─────────────────────────────────────────────────────────────
+-- mako's toasts just fade, quickly. Layers otherwise inherit the global
+-- animation (0.8 s, sliding/scaling in), which stretches the text as it moves.
+hl.layer_rule({
+    name      = "notifications-fade",
+    match     = { namespace = "^notifications$" },
+    animation = "fade",
+})
+hl.animation({ leaf = "layers", enabled = true, speed = 2, bezier = "crisp" })
