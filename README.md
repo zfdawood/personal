@@ -64,7 +64,9 @@ the horror, minus the clinical grey-and-red.
   down; SUPER+M opens the menu there); then Wi-Fi and Bluetooth (SUPER+W opens
   it there). Up/Down through every row, Left/Right to change a setting or pick
   a button, Enter to press it, Tab between sections, Esc to close. Changes
-  apply at once.
+  apply at once. The network and device lists start folded: the Wi-Fi and
+  Bluetooth rows say what's connected, and Enter (or clicking the ›) shows
+  the list. SUPER+W opens with Wi-Fi's list showing.
   - Wi-Fi lists networks with their signal; a new secured one gets a password
     field under it. Enterprise Wi-Fi (username and password) is left to `nmtui`.
   - Bluetooth lists paired and nearby devices to pair, connect and forget (F),
@@ -72,6 +74,8 @@ the horror, minus the clinical grey-and-red.
 - **Day ↔ night** in one step: SUPER+period.
 - **Windows**: SUPER+direction (D H T N, or arrows) moves focus, SUPER+SHIFT+direction
   swaps with the neighbour that way, SUPER+SHIFT+1–5 sends a window to a workspace.
+  SUPER+scroll steps to the next or previous tile: the next column on a
+  three-column workspace, every tiled window in turn elsewhere.
 - **A layout per workspace**: SUPER+Tab steps the focused workspace through dwindle
   (each window halves the last), three columns, and a centered main window with
   stacks either side; SUPER+SHIFT+Tab steps back. Remembered across logins in

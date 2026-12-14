@@ -11,14 +11,18 @@ import ".."
 //   Up/Down      move through the rows (one list, top to bottom)
 //   Left/Right   change a setting, or pick a button on a row of buttons
 //   Enter        press the button; on a network or device, connect or
-//                disconnect; on Wi-Fi/Bluetooth, turn it on or off
+//                disconnect; on Wi-Fi/Bluetooth, show or hide its list
+//                (turning it on first if it's off)
 //   Tab          jump to the next section (settings, Wi-Fi, Bluetooth)
 //   F            forget a saved network or paired device
 //   Esc          close
 // Settings are saved and applied at once (Settings.qml → apply.py). A secured
 // network you haven't joined asks for its password in a field under it.
-// Enterprise Wi-Fi (a username too) is left to nmtui. While the card is open,
-// Wi-Fi scans and Bluetooth looks for new devices.
+// Enterprise Wi-Fi (a username too) is left to nmtui. The network and device
+// lists start folded away, with what's connected shown on the Wi-Fi and
+// Bluetooth rows; SUPER+W opens the card with Wi-Fi's list showing. While a
+// list is showing, Wi-Fi scans / Bluetooth looks for new devices; folded, it
+// doesn't (a Bluetooth search shares the radio with your headphones).
 PanelWindow {
     id: win
     visible: Menus.settingsOpen
@@ -63,13 +67,13 @@ PanelWindow {
         when: win.wifi !== null
         target: win.wifi
         property: "scannerEnabled"
-        value: win.visible && Networking.wifiEnabled
+        value: win.visible && win.wifiOpen && Networking.wifiEnabled
     }
     Binding {
         when: win.adapter !== null
         target: win.adapter
         property: "discovering"
-        value: win.visible && win.adapter.enabled
+        value: win.visible && win.btOpen && win.adapter.enabled
     }
     function pskOnly(net) {
         return [WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(net.security)
@@ -93,6 +97,15 @@ PanelWindow {
             .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name))
     }
     property var askingFor: null       // the network whose password field is open
+    // Whether each section's list is showing (folded by default).
+    property bool wifiOpen: false
+    property bool btOpen: false
+    // What a folded section says on its row: what's connected, else how many.
+    function summary(items, noun) {
+        const on = items.filter(x => x.connected).map(x => x.name)
+        return on.length ? on.join(", ")
+             : items.length ? items.length + " " + noun + (items.length === 1 ? "" : "s") : ""
+    }
 
     // ── the rows ──
     //   choice   chips; the chosen one is filled, Left/Right changes it
@@ -130,21 +143,25 @@ PanelWindow {
                         { text: "Restart",   act: () => win.run("systemctl reboot") },
                         { text: "Shut down", act: () => win.run("systemctl poweroff") }] },
             { kind: "choice", label: "Wi-Fi", anchor: "wifi", section: true,
+              open: win.wifiOpen, summary: summary(networks, "network"),
+              toggleOpen: () => { win.wifiOpen = !win.wifiOpen; if (!win.wifiOpen) win.askingFor = null },
               choices: [[true, "On"], [false, "Off"]],
               get: () => Networking.wifiEnabled, set: v => Networking.wifiEnabled = v,
               note: !wifi ? "no adapter" : !Networking.wifiHardwareEnabled ? "hardware switch is off" : "" },
         ]
-        for (const n of networks) {
+        if (wifiOpen) for (const n of networks) {
             out.push({ kind: "net", net: n })
             if (n === askingFor) out.push({ kind: "psk", net: n })
         }
         out.push({ kind: "choice", label: "Bluetooth", anchor: "bluetooth", section: true,
+                   open: win.btOpen, summary: summary(devices.filter(d => d.paired), "paired device"),
+                   toggleOpen: () => { win.btOpen = !win.btOpen },
                    choices: [[true, "On"], [false, "Off"]],
                    get: () => !!adapter && adapter.enabled,
                    set: v => { if (adapter) adapter.enabled = v },
                    note: !adapter ? "no adapter"
                        : adapter.state === BluetoothAdapterState.Blocked ? "blocked: rfkill unblock bluetooth" : "" })
-        for (const d of devices) out.push({ kind: "dev", dev: d })
+        if (btOpen) for (const d of devices) out.push({ kind: "dev", dev: d })
         return out
     }
 
@@ -175,6 +192,8 @@ PanelWindow {
 
     onVisibleChanged: if (visible) {
         askingFor = null; psk.text = ""
+        wifiOpen = Menus.settingsAt === "wifi"
+        btOpen = false
         hibernateCheck.running = true
         const at = Menus.settingsAt ? list.findIndex(r => r.anchor === Menus.settingsAt) : 0
         first = 0
@@ -205,7 +224,10 @@ PanelWindow {
             if (r.note === "no adapter")
                 return say(r.label === "Wi-Fi" ? "No Wi-Fi adapter. Is NetworkManager running? (make system)"
                                                : "No Bluetooth adapter. Is BlueZ running? (make system)", true)
-            if (!r.note) r.set(!r.get())
+            if (r.note) return
+            // Off: turn it on and show its list. On: show or hide the list.
+            if (!r.get()) { r.set(true); if (!r.open) r.toggleOpen() }
+            else r.toggleOpen()
         } else if (r.kind === "net") {
             const n = r.net
             if (n.connected) { n.disconnect(); say("Disconnected from " + n.name) }
@@ -501,6 +523,31 @@ PanelWindow {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSize
                                 color: Theme.textSecondary
+                            }
+                        }
+
+                        // ── Wi-Fi / Bluetooth, while on: what's connected and a
+                        //    › to show the list; "hide" while it's showing ──
+                        Text {
+                            id: fold
+                            readonly property bool shown: !!row.modelData.section && !row.modelData.note
+                                                          && row.modelData.get()
+                            visible: shown
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 2 * Theme.unit
+                            width: Math.min(implicitWidth, parent.width / 2)
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft          // keep the › when a name is long
+                            text: !shown ? "" : row.modelData.open ? "hide"
+                                : (row.modelData.summary ? row.modelData.summary + "  ›" : "›")
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize
+                            color: Theme.textSecondary
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: { win.focusRow = row.at; row.modelData.toggleOpen() }
                             }
                         }
 

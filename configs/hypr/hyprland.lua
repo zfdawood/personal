@@ -389,6 +389,26 @@ end
 hl.bind(key("Tab"),         function() step_layout(1) end)
 hl.bind(key("SHIFT + Tab"), function() step_layout(-1) end)
 
+-- SUPER + scroll wheel: next / previous tile. On a "columns" workspace that's
+-- the column to the right / left, and the strip scrolls to show it, as in
+-- niri. Elsewhere it cycles through every tiled window, since dwindle and
+-- center have tiles that no single left/right step reaches. Sideways scroll
+-- (a tilting wheel, two fingers across the touchpad) does the same. A
+-- touchpad sends a stream of scroll events; binds.scroll_event_delay (300 ms
+-- by default) lets one through per 300 ms, so a swipe moves one or two tiles.
+local function step_tile(dir)
+    local ws = hl.get_active_workspace()
+    if ws and ws.id and ws_layouts[tostring(ws.id)] == "columns" then
+        hl.dispatch(hl.dsp.focus({ direction = dir > 0 and "right" or "left" }))
+    else
+        hl.dispatch(hl.dsp.window.cycle_next({ next = dir > 0, tiled = true }))
+    end
+end
+hl.bind(key("mouse_down"),  function() step_tile(1) end)
+hl.bind(key("mouse_up"),    function() step_tile(-1) end)
+hl.bind(key("mouse_right"), function() step_tile(1) end)
+hl.bind(key("mouse_left"),  function() step_tile(-1) end)
+
 -- Mouse drag move/resize
 hl.bind(key("mouse:272"), hl.dsp.window.drag(),   { mouse = true })
 hl.bind(key("mouse:273"), hl.dsp.window.resize(), { mouse = true })
