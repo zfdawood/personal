@@ -83,6 +83,8 @@ the horror, minus the clinical grey-and-red.
 - **Screenshots**: Print (or SUPER+S) drags out a region, SHIFT+Print (or
   SUPER+SHIFT+S) takes the whole monitor. Each is saved to
   `~/Pictures/Screenshots` and copied to the clipboard; Esc cancels.
+- **Notifications**: SUPER+G goes to the app behind the topmost toast, as
+  clicking it would (a Claude Code toast takes you to its kitty window).
 - **Media keys** do what they say (volume, mute, mic mute, play/pause,
   next/previous), on the lock screen too.
 - **A lighter paper for what opens on top.** The launcher, menus, panels and

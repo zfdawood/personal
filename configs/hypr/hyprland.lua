@@ -165,6 +165,7 @@ hl.bind(key("W"),      hl.dsp.exec_cmd("quickshell ipc call settings wifi"))    
 hl.bind(key("E"),      hl.dsp.exec_cmd(term .. " --class yazi -e yazi"))   -- files: yazi, themed from tokens
 hl.bind(key("Z"),      hl.dsp.exec_cmd(share .. "/zed-here.sh"))   -- Zed, on the focused terminal's folder
 hl.bind(key("B"),      hl.dsp.exec_cmd("firefox"))
+hl.bind(key("G"),      hl.dsp.exec_cmd(share .. "/notify-focus.py"))   -- go to the topmost notification's app, as a click would
 hl.bind(key("V"),      hl.dsp.window.float({ action = "toggle" }))
 hl.bind(key("F"),      hl.dsp.window.fullscreen())
 hl.bind(key("Space"),  hl.dsp.exec_cmd("quickshell ipc call launcher toggle"))
