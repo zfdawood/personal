@@ -1,0 +1,7 @@
+# GENERATED from tokens.toml by tools/gen.py — edit tokens.toml, then run `make`.
+# One [terminal_tint] per line, in the order kitty-tinted.sh hands them out.
+parchment
+papyrus
+blush
+ash
+manila

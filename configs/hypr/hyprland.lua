@@ -158,7 +158,7 @@ local mod  = "SUPER"
 local term = "kitty"
 local function key(k) return mod .. " + " .. k end
 
-hl.bind(key("Return"), hl.dsp.exec_cmd(term))
+hl.bind(key("Return"), hl.dsp.exec_cmd(share .. "/kitty-tinted.sh"))   -- kitty on the least-used paper tint
 hl.bind(key("Q"),      hl.dsp.window.close())
 hl.bind(key("M"),      hl.dsp.exec_cmd("quickshell ipc call settings power"))   -- settings, at lock/log out/suspend/…
 hl.bind(key("W"),      hl.dsp.exec_cmd("quickshell ipc call settings wifi"))    -- settings, at Wi-Fi (Bluetooth below)

@@ -30,6 +30,7 @@ import sys
 from dataclasses import dataclass
 from typing import Mapping
 
+import tints
 from tokens import MODES, Colors, Tokens, load
 
 AA = 4.5
@@ -319,11 +320,28 @@ def sections(t: Tokens) -> list[tuple[str, list, Mapping[str, str]]]:
         ]
         return [s for s in found if s[1]]
 
+    def tinted(mode: str) -> list[tuple[str, list, Mapping[str, str]]]:
+        """Each kitty window's tint ([terminal_tint], tools/tints.py): the text
+        on its own paper, over the desk when the tint lets the desk through."""
+        base, found = t.terminal[mode], []
+        for name, (bg, a) in tints.terminal_tints(t, mode).items():
+            if bg == base["background"] and a == alpha:
+                continue   # the plain paper: checked as terminal.<mode> already
+            colors = {**base, "background": bg}
+            if a < 1:
+                found.append((f"terminal.{mode} tint {name} see-through",
+                              *see_through(TERMINAL_RULES[mode], colors, {"background"}, a, desk_colors(t, mode))))
+            else:
+                found.append((f"terminal.{mode} tint {name}",
+                              [r for r in TERMINAL_RULES[mode] if r.bg == "background"], colors))
+        return found
+
     return [
         s
         for mode in MODES
         for s in (
             *translucent(mode),
+            *tinted(mode),
             (f"terminal.{mode}", TERMINAL_RULES[mode], t.terminal[mode]),
             (f"roles.{mode}", ROLE_RULES, t.roles[mode]),
             (f"surfaces.{mode}", STEP_RULES, t.roles[mode]),

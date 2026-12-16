@@ -32,7 +32,7 @@ say() { printf '\033[38;2;201;123;61m::\033[0m %s\n' "$*"; }
 # The runtime scripts and the tokens the wallpaper is painted from.
 install_share() {
     mkdir -p "$SHARE"
-    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tools/captions.py" "$REPO/tools/screenshot.sh" "$REPO/tools/zed-here.sh" "$REPO/tokens.toml" "$SHARE/"
+    cp "$REPO/tools/apply.py" "$REPO/tools/wallpaper.py" "$REPO/tools/tokens.py" "$REPO/tools/captions.py" "$REPO/tools/screenshot.sh" "$REPO/tools/zed-here.sh" "$REPO/tools/kitty-tinted.sh" "$REPO/tokens.toml" "$SHARE/"
     # Where tokens.toml lives, for the settings menu's color picker, which edits
     # it in place (tools/palette.py) rather than a copy.
     printf '%s\n' "$REPO" > "$SHARE/repo"
@@ -406,10 +406,13 @@ if [[ "${1:-}" == "--colors-only" ]]; then
         [[ "$path" == configs/* ]] || continue
         rel="${path#configs/}"
         [[ "$rel" == cozy-archive/* ]] && continue      # settings: never overwrite
-        if [[ ! -d "$DEST/$(dirname "$rel")" ]]; then
-            say "No $DEST/$(dirname "$rel") — run a full ./install.sh first." >&2
+        # The app's own folder must exist (a full install made it); folders
+        # inside it (kitty/tints-light/) are made here as the tokens add them.
+        if [[ ! -d "$DEST/${rel%%/*}" ]]; then
+            say "No $DEST/${rel%%/*} — run a full ./install.sh first." >&2
             exit 1
         fi
+        mkdir -p "$DEST/$(dirname "$rel")"
         cp "$SRC/$rel" "$DEST/$rel"
         say "Updated $rel"
     done < <(python3 "$REPO/tools/gen.py" --list)

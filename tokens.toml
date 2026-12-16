@@ -210,6 +210,51 @@ color14 = "teal_glow_bright"
 color7  = "straw"             # white
 color15 = "parchment_hi"      # bright white
 
+# ── Terminal tints ──────────────────────────────────────────────────────────
+# Every kitty window opened with SUPER+Return takes the tint that the fewest
+# open kitty windows have (tools/kitty-tinted.sh). With a few terminals open,
+# each one is on a slightly different sheet of paper. The first tint is used
+# first, so leave it plain. A tint nudges terminal.<mode>.background in OKLab,
+# and gen.py writes one kitty/tints-<mode>/<name>.conf per tint and mode:
+#   hue     direction of the color push, in degrees (25 rose, 75 yellow, 110 green, 240 blue)
+#   chroma  how far to push (OKLab units; the parchment's own chroma is ~0.025)
+#   lift    lightness step away from the text (lighter by day, darker by
+#           night), so a positive lift can only raise contrast
+#   alpha   multiplies [structure] alpha
+# Below alpha 1 the desk shows through, and by day the desk is darker than the
+# paper, so those tints get a lift to pay for it. contrast.py checks every tint
+# in both modes over every desk color ("terminal.<mode> tint …"). The ANSI
+# accents sit at ~4.6:1, so there's little room: alpha 0.955 needs lift 0.02.
+[terminal_tint.parchment]
+hue = 0
+chroma = 0
+lift = 0
+alpha = 1
+
+[terminal_tint.papyrus]   # green-gold reed paper
+hue = 110
+chroma = 0.016
+lift = 0.015
+alpha = 0.97
+
+[terminal_tint.blush]     # rose-stained
+hue = 25
+chroma = 0.012
+lift = 0.01
+alpha = 0.985
+
+[terminal_tint.ash]       # the warmth taken out: grey vellum by day, charcoal by night
+hue = 240
+chroma = 0.012
+lift = 0.02
+alpha = 0.955
+
+[terminal_tint.manila]    # a deeper, yellower folder stock
+hue = 75
+chroma = 0.018
+lift = 0.02
+alpha = 0.96
+
 # ── Wallpaper (tools/wallpaper.py) ──────────────────────────────────────────
 # Each material is a ramp of swatches, darkest → lightest. The generator shades
 # in continuous values, then dithers each pixel to its OWN material's ramp only

@@ -20,6 +20,7 @@ from typing import Callable, Mapping
 
 import brand
 import gui
+import tints
 import yazi
 from tokens import MODES, REPO, Tokens, load
 
@@ -39,9 +40,32 @@ def kitty(t: Tokens, mode: str) -> str:
     width = max(map(len, colors))
     body = "\n".join(f"{k.ljust(width)}  {v}" for k, v in colors.items())
     body += f"\n\n# [structure] alpha: how much of the background you see.\nbackground_opacity  {t.structure['alpha']:g}"
+    body += (
+        "\n\n# This window's tint ([terminal_tint]): kitty-tinted.sh starts kitty with\n"
+        "# COZY_TINT set, and kitty expands it here, on start and on every reload.\n"
+        "# Without it (a kitty started some other way) the file isn't found and\n"
+        "# kitty logs that and keeps the plain paper above.\n"
+        f"include tints-{mode}/${{COZY_TINT}}.conf"
+    )
     return (
         f"# {HEADER}\n# Uses terminal.{mode}. kitty.conf includes colors.conf, which the\n"
         f"# settings menu (apply.py) links to this file or its other-mode twin.\n\n{body}\n"
+    )
+
+
+def kitty_tint(t: Tokens, mode: str, name: str) -> str:
+    background, opacity = tints.terminal_tints(t, mode)[name]
+    return (
+        f"# {HEADER}\n# terminal_tint.{name} on terminal.{mode}; colors-{mode}.conf includes this\n"
+        f"# in a kitty window started with COZY_TINT={name}.\n\n"
+        f"background          {background}\nbackground_opacity  {opacity:g}\n"
+    )
+
+
+def kitty_tint_names(t: Tokens) -> str:
+    """The order kitty-tinted.sh hands tints out in: tokens.toml's."""
+    return f"# {HEADER}\n# One [terminal_tint] per line, in the order kitty-tinted.sh hands them out.\n" + "".join(
+        f"{name}\n" for name in t.terminal_tints
     )
 
 
@@ -111,6 +135,7 @@ def settings(t: Tokens) -> str:
 
 OUTPUTS: dict[Path, Callable[[Tokens], str]] = {
     **{CONFIGS / "kitty" / f"colors-{m}.conf": partial(kitty, mode=m) for m in MODES},
+    CONFIGS / "kitty" / "tints": kitty_tint_names,
     **{CONFIGS / "mako" / f"config-{m}": partial(mako, mode=m) for m in MODES},
     **{CONFIGS / "yazi" / f"theme-{m}.toml": partial(yazi.theme, mode=m) for m in MODES},
     **{CONFIGS / "yazi" / f"syntax-{m}.tmTheme": partial(yazi.tmtheme, mode=m) for m in MODES},
@@ -135,13 +160,27 @@ OUTPUTS: dict[Path, Callable[[Tokens], str]] = {
 }
 
 
+def outputs(t: Tokens) -> dict[Path, Callable[[Tokens], str]]:
+    """OUTPUTS plus the files whose names come from tokens.toml: one kitty
+    config per [terminal_tint] and mode. Renaming a tint leaves its old files
+    behind until you delete them."""
+    return {
+        **OUTPUTS,
+        **{
+            CONFIGS / "kitty" / f"tints-{m}" / f"{name}.conf": partial(kitty_tint, mode=m, name=name)
+            for name in t.terminal_tints
+            for m in MODES
+        },
+    }
+
+
 def render(t: Tokens) -> dict[Path, str]:
-    return {path: fn(t) for path, fn in OUTPUTS.items()}
+    return {path: fn(t) for path, fn in outputs(t).items()}
 
 
 def main(argv: list[str]) -> int:
     if "--list" in argv:
-        print("\n".join(str(p.relative_to(REPO)) for p in OUTPUTS))
+        print("\n".join(str(p.relative_to(REPO)) for p in outputs(load())))
         return 0
 
     rendered = render(load())

@@ -122,6 +122,12 @@ the horror, minus the clinical grey-and-red.
   can show. The desk is dithered to its ramp colors only, so that worst case
   is exact. The dimmest text (comments, bright ANSI, line numbers) sits just
   above 4.5:1, so it fails at any alpha below 1 until those colors get darker.
+- **Each terminal on its own paper** (`[terminal_tint]`): SUPER+Return opens
+  kitty on the tint that the fewest open terminals have: parchment, papyrus,
+  blush, ash or manila. Each is a small OKLab push of the terminal background,
+  with an alpha a hair below the rest. A window keeps its tint across day/night
+  (`echo $COZY_TINT`). Every tint is contrast-checked over the desk; the
+  see-through ones are lifted a step away from the text to pay for it.
 - **One login card** for the lock screen (SUPER+L, 10 minutes idle, before
   sleep; PAM) and the boot greeter (greetd; `make greeter`). Same card, same tokens.
 - **GUI apps match.** GTK 3/4 (adw-gtk3 + libadwaita's named colors) and Qt
@@ -154,7 +160,7 @@ configs/
     LoginCard.qml   ← the login card; Lock.qml (PAM) and greeter.qml (greetd) drive it
   hypr/             ← hyprland.lua, colors.lua (GENERATED, both modes), hypridle.conf
   yazi/             ← yazi.toml; theme-{light,dark}.toml, syntax-*.tmTheme (GENERATED)
-  kitty/            ← kitty.conf, colors-{light,dark}.conf (GENERATED)
+  kitty/            ← kitty.conf, colors-{light,dark}.conf, tints-{light,dark}/ (GENERATED)
   mako/             ← config-{light,dark} (GENERATED from templates/mako.config)
   cozy-archive/     ← settings.json defaults (GENERATED; installed once)
 ```

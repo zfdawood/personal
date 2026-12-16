@@ -29,6 +29,7 @@ class Tokens:
     swatch: Colors
     roles: Mapping[str, Colors]       # mode → role → hex
     terminal: Mapping[str, Colors]    # mode → kitty key → hex
+    terminal_tints: Mapping[str, "Tint"]  # name → nudge of terminal background (in tokens.toml order)
     wallpaper: Mapping[str, Mapping[str, list[str]]]  # mode → material → ramp (hex, dark → light)
     structure: Mapping[str, Any]      # unit, cut, shadow, bevel, page, desk_*, alpha (numbers and strings)
     type: Mapping[str, str]           # web font stacks, plus google_fonts (a stylesheet URL)
@@ -41,6 +42,40 @@ class Tokens:
 
 class TokenError(ValueError):
     pass
+
+
+@dataclass(frozen=True)
+class Tint:
+    """[terminal_tint.<name>]: how one kitty window's paper differs from the
+    plain terminal background. tools/tints.py turns it into a color."""
+    hue: float     # degrees: the direction to push the color, in OKLab's a/b plane
+    chroma: float  # how far to push it
+    lift: float    # OKLab lightness step away from the foreground
+    alpha: float   # multiplies [structure] alpha
+
+
+# Each bound: (low, high). Tight on purpose: a tint is a hint, not a new palette.
+TINT_FIELDS = {"hue": (0.0, 360.0), "chroma": (0.0, 0.05), "lift": (-0.05, 0.05), "alpha": (0.5, 1.0)}
+TINT_NAME = re.compile(r"[a-z][a-z0-9_-]*")   # a file name and an environment value
+
+
+def _tints(raw: Mapping[str, Any]) -> dict[str, Tint]:
+    table = raw.get("terminal_tint", {})
+    if not table:
+        raise TokenError("terminal_tint: define at least one tint (a plain one: all zeros, alpha 1)")
+    out: dict[str, Tint] = {}
+    for name, fields in table.items():
+        loc = f"terminal_tint.{name}"
+        if not TINT_NAME.fullmatch(name):
+            raise TokenError(f"{loc}: names are lowercase letters, digits, - and _ (it becomes a file name)")
+        if not isinstance(fields, dict) or set(fields) != set(TINT_FIELDS):
+            raise TokenError(f"{loc}: expected exactly {', '.join(TINT_FIELDS)}")
+        for key, (low, high) in TINT_FIELDS.items():
+            v = fields[key]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not low <= v <= high:
+                raise TokenError(f"{loc}.{key}: expected a number from {low:g} to {high:g}, got {v!r}")
+        out[name] = Tint(**{k: float(fields[k]) for k in TINT_FIELDS})
+    return out
 
 
 def _hex(value: Any, where: str) -> str:
@@ -160,6 +195,7 @@ def parse(text: str) -> Tokens:
         swatch=swatch,
         roles=_per_mode(raw, swatch, "roles"),
         terminal=_per_mode(raw, swatch, "terminal"),
+        terminal_tints=_tints(raw),
         wallpaper=_ramps(raw, swatch),
         structure=_structure(raw),
         type=_type(raw),
