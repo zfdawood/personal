@@ -122,7 +122,7 @@ hl.config({
 
     -- Scrolling is only used as "three columns" (SUPER+Tab), so its width is
     -- set here: a workspace rule's layout_opts doesn't reach it (checked on
-    -- 0.57.2; centered master's orientation does).
+    -- 0.57.2; the center layout's orientation does).
     scrolling = {
         column_width = 1 / 3,
     },
@@ -213,7 +213,7 @@ for _, pair in ipairs({
 }) do
     hl.bind(key(pair[1]), hl.dsp.focus({ direction = pair[2] }))
     -- SHIFT + the same key swaps the focused window with its neighbour that
-    -- way: dwindle has no master slot, so this is how a window reaches the
+    -- way: dwindle has no main slot, so this is how a window reaches the
     -- big half. Skipped where it would take the lock key (QWERTY's SHIFT+L);
     -- SUPER+SHIFT+Right still swaps right there.
     if "SHIFT + " .. pair[1] ~= kb.lock then
@@ -333,13 +333,22 @@ hl.on("monitor.added", settle)
 --   columns   three 640 px full-height columns; more scroll in sideways
 --   center    a main window in the middle, stacks either side (432|1056|432);
 --             only once there are 3 windows, before that main + one stack
+--   main      a main window on the left, the rest stacked on the right
+--             (Hyprland's default 55/45 split: 1056|864)
 -- A choice is a live workspace rule, saved to the file below so login and
 -- config reloads bring it back. It's state, not a setting: SUPER+Tab is the
 -- only thing that writes it.
+
+-- Hyprland's own name for its main-and-stack layout (center and main both
+-- use it). Hyprland requires this exact string, so it's kept to this line.
+local MAIN_STACK = "master"
 local LAYOUTS = {
     { key = "dwindle", rule = { layout = "dwindle" } },
     { key = "columns", rule = { layout = "scrolling" } },
-    { key = "center",  rule = { layout = "master", layout_opts = { orientation = "center" } } },
+    { key = "center",  rule = { layout = MAIN_STACK, layout_opts = { orientation = "center" } } },
+    -- Orientation spelled out: rules for a workspace merge, so without it a
+    -- workspace stepping here from center would keep center's orientation.
+    { key = "main",    rule = { layout = MAIN_STACK, layout_opts = { orientation = "left" } } },
 }
 local state_dir  = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/cozy-archive"
 local state_file = state_dir .. "/workspace-layouts.lua"

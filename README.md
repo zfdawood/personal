@@ -77,8 +77,9 @@ the horror, minus the clinical grey-and-red.
   SUPER+scroll steps to the next or previous tile: the next column on a
   three-column workspace, every tiled window in turn elsewhere.
 - **A layout per workspace**: SUPER+Tab steps the focused workspace through dwindle
-  (each window halves the last), three columns, and a centered main window with
-  stacks either side; SUPER+SHIFT+Tab steps back. Remembered across logins in
+  (each window halves the last), three columns, a centered main window with
+  stacks either side, and a main window on the left with a stack on the
+  right; SUPER+SHIFT+Tab steps back. Remembered across logins in
   `~/.local/state/cozy-archive/workspace-layouts.lua`.
 - **Screenshots**: Print (or SUPER+S) drags out a region, SHIFT+Print (or
   SUPER+SHIFT+S) takes the whole monitor. Each is saved to
