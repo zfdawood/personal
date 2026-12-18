@@ -9,6 +9,8 @@
 #                               manages the network
 #   ./install.sh --keyboard     the laptop's built-in keyboard (sudo): kanata, from
 #                               boot; skipped on a machine without one
+#   ./install.sh --swap         a 32 GiB swapfile behind zram, and hibernation into
+#                               it (sudo; rebuilds the boot image; SWAP_GIB=n to resize)
 #   ./install.sh --captions     live captions: a Python venv with sherpa-onnx and
 #                               the speech model (~650 MB download, ~1 GB of RAM
 #                               while captions are on); not part of a full install
@@ -369,6 +371,84 @@ install_keyboard() {
     printf '   Keep the keyboard setting (SUPER+comma) on "dvorak-native": kanata already types Dvorak.\n'
     printf '   If it misbehaves: hold Left Ctrl+Space+Esc, or sudo systemctl disable --now cozy-kanata\n'
 }
+
+# Disk swap and hibernation (needs sudo). The zram swap (zram-generator, 4 GiB,
+# priority 100) stays first; this adds a swapfile on the root disk at the
+# default lower priority, so it only fills once zram is full. It's also where
+# `systemctl hibernate` writes the RAM image, which is why it's sized at or
+# above RAM (32 GiB for the laptop's 30). Resuming needs the kernel to find the
+# image before any filesystem is mounted, so the command line names the
+# partition (resume=UUID=) and the file's first physical block on it
+# (resume_offset=, in 4 KiB pages; equal to ext4 blocks here). Recreating or
+# moving the swapfile changes that offset: rerun this after doing either.
+# ext4 only: btrfs needs a nocow subvolume and a different offset tool.
+SWAP_FILE=/swapfile
+SWAP_GIB="${SWAP_GIB:-32}"
+install_swap() {
+    if [[ "$(findmnt -no FSTYPE -T /)" != ext4 ]]; then
+        say "The root filesystem isn't ext4: swapfile not set up (see the comment above install_swap)." >&2
+        return 1
+    fi
+    if [[ "$(stat -fc %S /)" != "$(getconf PAGESIZE)" ]]; then
+        say "Filesystem block size isn't the page size, so resume_offset would need converting: stopped." >&2
+        return 1
+    fi
+
+    if [[ -e "$SWAP_FILE" ]]; then
+        local have
+        have=$(( $(stat -c %s "$SWAP_FILE") / 1024**3 ))
+        if (( have != SWAP_GIB )); then
+            say "$SWAP_FILE already exists at $have GiB, not $SWAP_GIB. To resize it:" >&2
+            printf '   sudo swapoff %s && sudo rm %s, then make swap again.\n' "$SWAP_FILE" "$SWAP_FILE" >&2
+            return 1
+        fi
+        say "$SWAP_FILE already exists ($have GiB): keeping it."
+    else
+        local free_gib
+        free_gib=$(( $(df --output=avail -B1 / | tail -1) / 1024**3 ))
+        if (( free_gib < SWAP_GIB + 20 )); then
+            say "Only $free_gib GiB free on /: not taking $SWAP_GIB for swap." >&2
+            return 1
+        fi
+        say "Creating a $SWAP_GIB GiB swapfile at $SWAP_FILE (sudo)…"
+        # mkswap --file allocates the blocks (no holes, which swap can't use) and sets mode 600.
+        sudo mkswap --file "$SWAP_FILE" --size "${SWAP_GIB}G"
+    fi
+    swapon --show=NAME --noheadings | grep -qx "$SWAP_FILE" || sudo swapon "$SWAP_FILE"
+    if ! grep -qE "^[[:space:]]*$SWAP_FILE[[:space:]]" /etc/fstab; then
+        sudo cp /etc/fstab "/etc/fstab.bak-$STAMP"
+        printf '%s none swap defaults 0 0\n' "$SWAP_FILE" | sudo tee -a /etc/fstab >/dev/null
+        say "Added $SWAP_FILE to /etc/fstab (old copy: /etc/fstab.bak-$STAMP)."
+    fi
+
+    # Hibernation: point the kernel at the swapfile, then rebuild the UKI, which
+    # carries both /etc/kernel/cmdline and the initramfs.
+    local uuid offset
+    uuid="$(findmnt -no UUID -T "$SWAP_FILE")"
+    offset="$(sudo filefrag -v "$SWAP_FILE" | awk '$1 == "0:" { sub(/\.\.$/, "", $4); print $4 }')"
+    if [[ -z "$uuid" || ! "$offset" =~ ^[0-9]+$ ]]; then
+        say "Couldn't read the swapfile's partition UUID or offset: swap is on, hibernation not set up." >&2
+        return 1
+    fi
+    local want="resume=UUID=$uuid resume_offset=$offset"
+    if [[ " $(cat /etc/kernel/cmdline) " != *" $want "* ]]; then
+        sudo cp /etc/kernel/cmdline "/etc/kernel/cmdline.bak-$STAMP"
+        # Drop any older resume= / resume_offset=, then append the current pair.
+        sudo sed -i -E 's/(^| )resume(_offset)?=[^ ]*//g; s/$/ '"$want"'/' /etc/kernel/cmdline
+        say "Kernel command line now: $(cat /etc/kernel/cmdline)"
+    fi
+    sudo install -D -m 644 "$SRC/system/cozy-resume.conf" /etc/mkinitcpio.conf.d/cozy-resume.conf
+    say "Rebuilding the boot image (mkinitcpio -P). Don't close this terminal until it finishes."
+    sudo mkinitcpio -P
+    say "Swap: $(swapon --show=NAME,SIZE,PRIO --noheadings | tr -s ' ' | paste -sd ';')"
+    printf '   Hibernate works after a reboot: then Hibernate in the power menu (SUPER+comma) lights up.\n'
+    printf '   Check: grep -o "resume[^ ]*" /proc/cmdline   and   busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanHibernate\n'
+}
+
+if [[ "${1:-}" == "--swap" ]]; then
+    install_swap
+    exit $?
+fi
 
 if [[ "${1:-}" == "--system" ]]; then
     install_system

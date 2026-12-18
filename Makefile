@@ -1,4 +1,4 @@
-.PHONY: gen check preview hooks install colors fonts greeter captions system keyboard site skills zed vscode
+.PHONY: gen check preview hooks install colors fonts greeter captions system keyboard swap site skills zed vscode
 
 # Regenerate every app's colors from tokens.toml.
 gen:
@@ -48,6 +48,11 @@ system:
 # Does nothing on a machine without a built-in keyboard.
 keyboard:
 	@./install.sh --keyboard
+
+# A 32 GiB swapfile on / behind the zram swap, and hibernation into it (sudo):
+# resume= in /etc/kernel/cmdline, the resume hook, then mkinitcpio -P. Reboot after.
+swap:
+	@./install.sh --swap
 
 # Live captions (SUPER+C): sherpa-onnx in a venv plus the speech model, about
 # 650 MB, into ~/.local/share/cozy-archive/captions. Separate from `install`
