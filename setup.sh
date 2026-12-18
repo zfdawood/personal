@@ -36,7 +36,7 @@ sudo pacman -Syu --needed --noconfirm \
     qt6-base qt6-declarative qt6-svg qt6-wayland \
     ttf-jetbrains-mono noto-fonts \
     pipewire wireplumber pipewire-pulse \
-    ripgrep xdg-utils \
+    ripgrep xdg-utils htop \
     networkmanager bluez bluez-utils polkit hyprpolkitagent \
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     wl-clipboard grim slurp libnotify playerctl \

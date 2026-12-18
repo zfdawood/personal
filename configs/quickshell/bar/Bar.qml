@@ -5,7 +5,8 @@ import ".."
 
 // One bar per screen: a parchment card lying on the desk, like the windows
 // below it — same cut corners, same bevel lit from the top left, same hard
-// shadow, same 8px gap. Click the clock for settings.
+// shadow, same 8px gap. Click the clock for settings, cpu or ram for htop;
+// scroll over vol to change the volume.
 // Left: workspaces. Center: date and time. Right: captions (when on), then
 // cpu (in the trans flag's colors) / ram / vol meters, then the network and,
 // on a laptop, the battery.
@@ -108,21 +109,58 @@ Scope {
                                 onClicked: Captions.toggle()
                             }
                         }
-                        BarMeter {
-                            label: "cpu"
-                            value: Sys.cpu
-                            stripes: Theme.transFlag
-                            endMark: !Theme.darkMode
+                        // cpu and ram: click for htop in a new terminal.
+                        // Each meter is wrapped in an Item (like the network
+                        // one below) so the mouse area covers it.
+                        Item {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: cpuMeter.implicitWidth
+                            height: cpuMeter.implicitHeight
+                            BarMeter {
+                                id: cpuMeter
+                                label: "cpu"
+                                value: Sys.cpu
+                                stripes: Theme.transFlag
+                                endMark: !Theme.darkMode
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Quickshell.execDetached(["kitty", "--class", "htop", "-e", "htop"])
+                            }
                         }
-                        BarMeter {
-                            label: "ram"
-                            value: Sys.mem
-                            fillColor: value > 0.85 ? Theme.warning : Theme.accent
+                        Item {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: ramMeter.implicitWidth
+                            height: ramMeter.implicitHeight
+                            BarMeter {
+                                id: ramMeter
+                                label: "ram"
+                                value: Sys.mem
+                                fillColor: value > 0.85 ? Theme.warning : Theme.accent
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Quickshell.execDetached(["kitty", "--class", "htop", "-e", "htop"])
+                            }
                         }
-                        BarMeter {
-                            label: "vol"
-                            value: Audio.muted ? 0 : Audio.volume
-                            fillColor: Audio.muted ? Theme.textTertiary : Theme.media
+                        // vol: scroll over it to change the volume, 5% a
+                        // notch, stopping at 100% like the volume keys.
+                        Item {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: volMeter.implicitWidth
+                            height: volMeter.implicitHeight
+                            BarMeter {
+                                id: volMeter
+                                label: "vol"
+                                value: Audio.muted ? 0 : Audio.volume
+                                fillColor: Audio.muted ? Theme.textTertiary : Theme.media
+                            }
+                            WheelHandler {
+                                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                                onWheel: event => Audio.scroll(event.angleDelta.y)
+                            }
                         }
                         // "wifi" with its signal, "eth" full, or "offline" in
                         // the alert ink over an empty slot. The fill takes the
