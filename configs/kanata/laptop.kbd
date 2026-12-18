@@ -14,6 +14,9 @@
 ;;   Right Alt          Super (a real one: no timing; tapped alone, it opens
 ;;                      search). Under the right thumb, beside Space, which
 ;;                      stays a plain key so typing is never slowed or misread.
+;;   Copilot key        Compose (right of Right Alt): Compose i ` types ì.
+;;                      Hyprland's kb_options compose:menu makes the key it
+;;                      sends (Menu) start a compose sequence.
 ;;
 ;; The Caps Lock light never comes on: it shows the lock state, and nothing
 ;; here ever sends Caps Lock, so the state never changes.
@@ -27,7 +30,8 @@
   ;; Keys left out of defsrc (Fn row, arrows, Ctrl…) still pass through
   ;; kanata, so pressing one counts as "another key" for Caps's tap-or-hold.
   process-unmapped-keys yes
-  ;; Lets a tap-hold settle on its own while another is pending.
+  ;; Lets a tap-hold settle on its own while another is pending. Also
+  ;; required by defchordsv2 (the Copilot key, below).
   concurrent-tap-hold yes
 )
 
@@ -36,7 +40,7 @@
   tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
   caps a    s    d    f    g    h    j    k    l    ;    '    ret
   lsft z    x    c    v    b    n    m    ,    .    /    rsft
-  spc  ralt
+  lmet spc  ralt f23
 )
 
 (defalias
@@ -58,7 +62,7 @@
   tab  '    ,    .    p    y    f    g    c    r    l    /    =    \
   @cap a    o    e    u    i    d    h    t    n    s    -    ret
   lsft ;    q    j    k    x    b    m    w    v    z    rsft
-  spc  lmet
+  lmet spc  lmet menu
 )
 
 ;; Caps held: Ctrl + whatever the Dvorak layer sends (_), except five keys.
@@ -67,5 +71,16 @@
   _    _    _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    @lf  @dn  @up  @rt  _    @col _
   _    _    _    _    _    _    _    _    _    _    _    _
-  _    _
+  _    _    _    _
+)
+
+;; The Copilot key isn't a key of its own: the firmware presses Left Super,
+;; Left Shift and F23 together (Microsoft's spec), all within a millisecond or
+;; two. This chord catches the three and sends one Compose (Menu) press
+;; instead, so Hyprland never sees the Super or the Shift. While Left Super or
+;; Left Shift is down alone, kanata holds it back until the next key, its
+;; release, or 50 ms, whichever comes first: Shift+letter and Super+key still
+;; arrive in order, the next key just carries the modifier with it.
+(defchordsv2
+  (lmet lsft f23) menu 50 first-release ()
 )

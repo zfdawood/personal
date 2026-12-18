@@ -136,6 +136,9 @@ hl.config({
     input = {
         kb_layout    = "us",
         kb_variant   = kb.variant,
+        -- The Menu key starts a compose sequence (Compose i ` types ì). On the
+        -- laptop that's the Copilot key: kanata turns it into Menu.
+        kb_options   = "compose:menu",
         follow_mouse = 1,
         sensitivity  = 0,
         touchpad     = { natural_scroll = true },
