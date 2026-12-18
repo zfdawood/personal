@@ -401,6 +401,9 @@ local function step_layout(step)
     apply_layout(id, next)
     ws_layouts[id] = next ~= "dwindle" and next or nil
     save_layouts()
+    -- The bar flashes the new layout's name for a second (LayoutFlash.qml).
+    -- exec_cmd spawns it, so the compositor never waits on Quickshell.
+    hl.exec_cmd("quickshell ipc call layout flash " .. next)
 end
 
 hl.bind(key("Tab"),         function() step_layout(1) end)

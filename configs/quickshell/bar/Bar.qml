@@ -57,9 +57,25 @@ Scope {
                     anchors.rightMargin: Theme.padX - Theme.borderWidth
 
                     Workspaces {
+                        id: workspaces
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
                         screenName: bar.screen.name
+                    }
+
+                    // SUPER+Tab: the layout just picked, beside the workspace
+                    // numbers, for about a second (LayoutFlash.qml). Top-aligned
+                    // like the numerals, so the text shares their line.
+                    Text {
+                        anchors.left: workspaces.right
+                        anchors.leftMargin: Theme.groupGap
+                        anchors.top: workspaces.top
+                        text: LayoutFlash.name
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize
+                        color: Theme.textSecondary
+                        opacity: LayoutFlash.showing && LayoutFlash.monitor === bar.screen.name ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 150 } }
                     }
 
                     Clock {
