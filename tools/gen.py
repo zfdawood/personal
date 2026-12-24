@@ -109,7 +109,9 @@ def tokens_qml(t: Tokens) -> str:
         f"    readonly property real alpha: {t.structure['alpha']:g}\n"
         "    // [type]: the first family of each stack.\n"
         + "".join(f'    readonly property string font{r.capitalize()}: "{font(t, r)}"\n' for r in ("mono", "text", "hand", "head"))
-        + 
+        + "    // [glyph]: the moth's ramps, darkest → lightest.\n"
+        f"    readonly property var mothWing: {json.dumps(t.glyph['moth_wing'])}\n"
+        f"    readonly property var mothFluff: {json.dumps(t.glyph['moth_fluff'])}\n"
         f"    readonly property var light: {obj(t.roles['light'])}\n"
         f"    readonly property var dark: {obj(t.roles['dark'])}\n"
         "}\n"

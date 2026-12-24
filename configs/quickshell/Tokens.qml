@@ -18,6 +18,9 @@ Singleton {
     readonly property string fontText: "Newsreader"
     readonly property string fontHand: "Kalam"
     readonly property string fontHead: "Archivo"
+    // [glyph]: the moth's ramps, darkest → lightest.
+    readonly property var mothWing: ["#AD3A6C", "#E280A6", "#E58BB0"]
+    readonly property var mothFluff: ["#1C1713", "#C97B3D", "#E3AB7D", "#F7DD94"]
     readonly property var light: ({
         bgPrimary:        "#F3E9D8",
         bgAlt:            "#E3D5B8",

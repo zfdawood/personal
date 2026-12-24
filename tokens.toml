@@ -78,6 +78,7 @@ mauve_glow         = "#B69393"
 mauve_glow_bright  = "#CCB0B0"
 teal_glow          = "#89A19B"
 teal_glow_bright   = "#A6BBB5"
+butter             = "#F7DD94"   # the archive moth's fluff
 
 # Brand inks, from the printed handout (the web pages' accents). `_glow` is the
 # night version, lightened to read on umber.
@@ -424,3 +425,6 @@ punctuation = "straw"
 [glyph]
 leaf = ["moss_ink", "moss_ink_bright", "moss", "moss_glow", "moss_glow_bright"]
 stem = ["moss_ink", "moss_ink_bright", "moss"]
+# The moth in the bar (quickshell/moth.js), in a rosy maple moth's colors.
+moth_wing  = ["pink", "hl", "pink_glow"]              # edge, face, lit
+moth_fluff = ["umber_deep", "amber", "amber_glow_bright", "butter"]   # eyes, antennae, shaded, lit

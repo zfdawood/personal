@@ -98,4 +98,9 @@ Singleton {
     // day slot (parchment) only 1.2–1.45:1, so by day the meter adds an end
     // mark in textPrimary (10.5:1 on bgAlt, checked by contrast.py).
     readonly property var transFlag: ["#5BCEFA", "#F5A9B8", "#FFFFFF", "#F5A9B8", "#5BCEFA"]
+
+    // The archive moth (bar/Moth.qml), the same by day and night. Its pale
+    // fluff is faint on parchment, so the wings' dark edge carries the shape.
+    readonly property var mothWing:  Tokens.mothWing     // edge, face, lit
+    readonly property var mothFluff: Tokens.mothFluff    // eyes, antennae, shaded, lit
 }

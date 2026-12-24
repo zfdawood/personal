@@ -56,6 +56,11 @@ the horror, minus the clinical grey-and-red.
   ink; click for the Wi-Fi rows), and on a laptop the battery: `bat`, or
   `chg` on the charger, turning to the warning color at 15%, with a
   notification at 10%.
+- **An archive moth** at the end of the bar, a rosy maple moth in pixels. It
+  naps when the machine has been quiet for a minute, flutters when the cpu is
+  busy, and frets when the battery is low or the network is down. It only
+  repeats what the meters say. The art and the thresholds are in
+  `quickshell/moth.js`, its colors in tokens.toml `[glyph]`.
 - **Workspaces as numerals**, with a solid bar under the active one; empty
   workspaces are faded.
 - **One settings menu** (SUPER+comma, or click the clock): day/night,
@@ -159,7 +164,8 @@ configs/
     Audio.qml       ← default-sink volume/mute  (singleton)
     Sys.qml         ← cpu + ram from /proc       (singleton)
     shell.qml       ← entry point
-    bar/            ← Bar, Workspaces, Clock, BarMeter
+    MothMood.qml    ← what the bar's moth is doing (singleton); moth.js has the rule and the art
+    bar/            ← Bar, Workspaces, Clock, BarMeter, Moth
     menus/          ← Launcher, SettingsPanel, ColorPanel (tools/palette.py)
     LoginCard.qml   ← the login card; Lock.qml (PAM) and greeter.qml (greetd) drive it
   hypr/             ← hyprland.lua, colors.lua (GENERATED, both modes), hypridle.conf

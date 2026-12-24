@@ -49,8 +49,9 @@ Things whose absence you'd notice on day one.
       connectivity check says the internet isn't reachable (only if that
       check is on; Arch ships it off). Click for the Wi-Fi rows.
       Not yet tried in a live session
-- [~] **Status dot**: currently a static "all good" placeholder. Wire it to
-      something real (low battery, no network, failed systemd units…)
+- [x] **Status dot**: it's a moth (bar/Moth.qml). Frets at a low battery or no
+      network, naps when idle, flutters when the cpu is busy. Failed systemd
+      units don't worry it yet
 
 ### Keys that should just work
 - [~] **Volume keys**: `XF86Audio{Raise,Lower}Volume`, `XF86AudioMute`,

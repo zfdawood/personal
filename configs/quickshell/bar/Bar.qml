@@ -9,7 +9,7 @@ import ".."
 // scroll over vol to change the volume.
 // Left: workspaces. Center: date and time. Right: captions (when on), then
 // cpu (in the trans flag's colors) / ram / vol meters, then the network and,
-// on a laptop, the battery.
+// on a laptop, the battery. At the far right, the archive moth.
 Scope {
     Variants {
         model: Quickshell.screens
@@ -196,7 +196,10 @@ Scope {
                             value: Power.level
                             fillColor: Power.low ? Theme.warning : Power.plugged ? Theme.good : Theme.accent
                         }
-
+                        // Last, so nothing that comes and goes moves its perch.
+                        Moth {
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
                     }
                 }
 
