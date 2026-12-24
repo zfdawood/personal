@@ -248,7 +248,10 @@ def vines(c: Canvas, rng: random.Random) -> None:
         starts.append(rng.choice(starts))
     for x, y, a in starts:
         grow(rng, x, y, a, rng.randint(int(c.w * 0.35), int(c.w * 0.7)), 2, c.w, c.h, strokes)
+    paint(c, strokes)
 
+
+def paint(c: Canvas, strokes: list[Stroke]) -> None:
     # Shadows first (1px down-right, like every shadow on the desktop), then
     # the vines over them.
     for s in strokes:
@@ -259,6 +262,10 @@ def vines(c: Canvas, rng: random.Random) -> None:
         else:
             for px, py in s.pts:
                 c.darken(px + 1, py + 1, 0.28)
+    paint_lit(c, strokes)
+
+
+def paint_lit(c: Canvas, strokes: list[Stroke]) -> None:
     for s in strokes:
         if s.kind == "leaf":
             for tri, v in zip(s.pts, s.v):
@@ -279,6 +286,134 @@ def _shadow_triangle(c: Canvas, tri) -> None:
             w2 = (x0 - px) * (y1 - py) - (x1 - px) * (y0 - py)
             if (w0 >= 0 and w1 >= 0 and w2 >= 0) or (w0 <= 0 and w1 <= 0 and w2 <= 0):
                 c.darken(x, y, 0.22)
+
+
+# ── The climbers: vines that grow onto the bar ──────────────────────────────
+# Two vines, one up each side of the screen, in the strip of desk that windows
+# leave bare. At the top each turns inward and runs along the bar's top edge.
+# The bar is its own surface above the wallpaper, so they're drawn twice from
+# the same strokes: into the wallpaper, and into a see-through strip of its top
+# rows that Bar.qml lays over the bar. Same strokes, same grid, so they join.
+#
+# All in wallpaper pixels (1 = one 4px unit), and matched to Theme.qml: the bar
+# starts 2 down and 2 in (gap), is 7 tall, and its shadow is the 10th row.
+BAR_IN, BAR_TOP, STRIP = 2, 2, 10
+# Nothing may cover the bar's text, whose tops are ~14px down (row 3). Over it
+# the vine keeps to the rows above; it hangs lower only in the two gaps that
+# are always empty. These are the most room each part of the bar ever takes:
+BAR_LEFT = 65          # workspaces, a set label, the layout flash (260px)
+CLOCK_HALF = 40        # half of "Wednesday, September 24th at 12:59 pm" (160px)
+BAR_RIGHT = 173        # captions label, five meters, the moth (692px)
+OVER_TEXT = 3.0        # the lowest edge of anything drawn over text
+BAR_PAD = 4.5          # the bar's ends, bare up to its padding (20px)
+
+
+def bar_gaps(w: int) -> list[tuple[int, int]]:
+    """The always-empty stretches of the bar, left and right of the clock.
+    A side with no room (a narrow screen) is (x, x): nothing hangs there."""
+    mid = w // 2
+    return [(BAR_LEFT, max(BAR_LEFT, mid - CLOCK_HALF)),
+            (mid + CLOCK_HALF, max(mid + CLOCK_HALF, w - BAR_RIGHT))]
+
+
+def climbers(rng: random.Random, w: int, h: int) -> list[Stroke]:
+    left, right = bar_gaps(w)
+    out: list[Stroke] = []
+    _climb(rng, w, h, left, False, out)
+    _climb(rng, w, h, right, True, out)
+    return out
+
+
+def _climb(rng: random.Random, w: int, h: int, gap: tuple[int, int], mirrored: bool, out: list[Stroke]) -> None:
+    """One climber. It's walked as if from the left; `at` flips it for the right."""
+    near, far = (w - gap[1], w - gap[0]) if mirrored else gap
+
+    def at(x: float, y: float) -> tuple[float, float]:
+        return (w - x, y) if mirrored else (x, y)
+
+    def fits(s: Stroke) -> bool:
+        """Off the bar's text: above it, below the bar, in the bare ends, or
+        wholly inside the gap."""
+        pts = [p for tri in s.pts for p in tri] if s.kind == "leaf" else s.pts
+        if s.kind == "berry":
+            pts = [(x + 1, y + 1) for x, y in pts]
+        xs, ys = [x for x, _ in pts], [y for _, y in pts]
+        return (max(ys) <= OVER_TEXT or min(ys) >= STRIP
+                or max(xs) <= BAR_PAD or min(xs) >= w - BAR_PAD
+                or (gap[0] <= min(xs) and max(xs) <= gap[1] and max(ys) < STRIP))
+
+    def sprout(x: float, y: float, angle: float, size: float) -> None:
+        s = leaf(rng, *at(x, y), math.pi - angle if mirrored else angle, size)
+        if fits(s):
+            out.append(s)
+
+    # Up the side, swaying across the two bare columns.
+    path: list[tuple[float, float]] = []
+    y, phase, sway = h * rng.uniform(0.45, 0.85), rng.uniform(0, 6.28), rng.uniform(5, 8)
+    until = rng.randint(2, 5)
+    while y > 2.4:
+        x = 1.0 + 0.85 * math.sin(phase + y / sway)
+        path.append((x, y))
+        until -= 1
+        if until <= 0:
+            sprout(x, y, -math.pi / 2 + rng.choice((-1, 1)) * rng.uniform(0.4, 1.1), rng.uniform(3.5, 6))
+            until = rng.randint(4, 8)
+        y -= 1
+
+    # Along the top: straddling the bar's edge over text, dipping in the gap.
+    room = far - near
+    end = near + room * rng.uniform(0.6, 0.85) if room > 12 else near * rng.uniform(0.6, 0.9)
+    phase, wave = rng.uniform(0, 6.28), rng.uniform(6, 9)
+    x, until, shoot = path[-1][0], rng.randint(3, 6), rng.randint(6, 14)
+    while x < end:
+        x += 1
+        hanging = near + 3 < x < far - 3
+        target = 3.4 + 1.5 * math.sin(phase + x / wave) if hanging else 1.5 + 0.9 * math.sin(phase + x / wave)
+        y += max(-0.7, min(0.7, 0.35 * (target - y)))
+        if near - 4 < x < near + 3 or not hanging:
+            y = min(y, OVER_TEXT - 0.1)
+        path.append((x, y))
+        until -= 1
+        shoot -= 1
+        if until <= 0:
+            if hanging:
+                sprout(x, y, rng.uniform(0.5, 1.9), rng.uniform(4.5, 6.5))
+                until = rng.randint(3, 5)
+            else:
+                sprout(x, y, rng.choice((-1, 1)) * rng.uniform(0.2, 0.8), rng.uniform(3, 4.5))
+                until = rng.randint(3, 6)
+        if hanging and shoot <= 0:
+            if rng.random() < 0.35:
+                berry = berries(rng, *at(x, y))
+                if fits(berry):
+                    out.append(berry)
+            else:
+                _stem(out, [at(*p) for p in _tendril(rng, x, y, 1.3, rng.randint(5, 8))], fits)
+            shoot = rng.randint(9, 18)
+    if room > 12:                      # the tip lets go of the edge and curls
+        path += _tendril(rng, x, y, 0.5, 11)
+    _stem(out, [at(*p) for p in path], None)
+
+
+def _tendril(rng: random.Random, x: float, y: float, angle: float, length: int) -> list[tuple[float, float]]:
+    turn, pts = rng.uniform(0.16, 0.24), []
+    for _ in range(length):
+        x, y = x + math.cos(angle), y + math.sin(angle)
+        angle += turn
+        pts.append((x, min(y, STRIP - 1.5)))
+    return pts
+
+
+def _stem(out: list[Stroke], path: list[tuple[float, float]], fits) -> None:
+    """A 1px stem along `path`, shaded like grow()'s: a tube, lit up-left."""
+    values = []
+    for (x0, y0), (x1, y1) in zip(path, path[1:] + path[-1:]):
+        dx, dy = (x1 - x0, y1 - y0) if (x0, y0) != (x1, y1) else (1, 0)
+        side = 1 if dx >= 0 else -1    # whichever side of the tube faces up
+        values.append(0.25 + 0.6 * facing(dy * side, -dx * side))
+    s = Stroke("stem", [(math.floor(x), math.floor(y)) for x, y in path], values)
+    if fits is None or fits(s):
+        out.append(s)
 
 
 # ── Dither to the palette, write PNG ────────────────────────────────────────
@@ -326,30 +461,67 @@ def render(c: Canvas, ramps: dict[str, list[str]]) -> bytes:
         row = bytearray([0])                          # PNG filter: none
         for x in range(c.w):
             i = y * c.w + x
-            ramp = rgb[c.material[i]]
-            pos = c.value[i] * (len(ramp) - 1)
-            lo = int(pos)
-            frac = pos - lo
-            threshold = (BAYER4[y % 4][x % 4] + 0.5) / 16
-            idx = min(len(ramp) - 1, lo + (1 if frac > threshold else 0))
-            row += bytes(ramp[idx])
+            row += bytes(dithered(rgb[c.material[i]], c.value[i], x, y))
         rows.append(bytes(row))
     return png(c.w, c.h, b"".join(rows))
 
 
-def png(w: int, h: int, raw: bytes) -> bytes:
+def dithered(ramp: list[tuple[int, int, int]], value: float, x: int, y: int) -> tuple[int, int, int]:
+    pos = value * (len(ramp) - 1)
+    lo = int(pos)
+    threshold = (BAYER4[y % 4][x % 4] + 0.5) / 16
+    return ramp[min(len(ramp) - 1, lo + (1 if pos - lo > threshold else 0))]
+
+
+def png(w: int, h: int, raw: bytes, alpha: bool = False) -> bytes:
     def chunk(tag: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)   # 8-bit RGB
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 6 if alpha else 2, 0, 0, 0)   # 8-bit RGB(A)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
-def draw(mode: str, seed: int, w: int, h: int, tokens_path: Path | None = None) -> bytes:
+def _climbers(seed: int, w: int, h: int) -> list[Stroke]:
+    # Their own random stream, so adding them moved nothing on the desk.
+    return climbers(random.Random(f"{seed}/bar"), w, h)
+
+
+def draw_strip(mode: str, seed: int, w: int, h: int, tokens_path: Path | None = None) -> bytes:
+    """The climbers alone, over the bar: the top STRIP rows of the wallpaper
+    that draw(…, bar=True) makes at the same size, see-through elsewhere."""
+    t = load(tokens_path) if tokens_path else load()
+    ramps = t.wallpaper[mode]
+    strokes = _climbers(seed, w, h)
+    lit, shade = Canvas(w, STRIP), Canvas(w, STRIP)
+    lit.material, shade.material = [-1] * (w * STRIP), [-1] * (w * STRIP)      # -1: nothing here
+    paint_lit(lit, strokes)
+    paint_lit(shade, [Stroke(s.kind, [tuple((x + 1, y + 1) for x, y in tri) for tri in s.pts] if s.kind == "leaf"
+                             else [(x + 1, y + 1) for x, y in s.pts], s.v) for s in strokes])
+    rgb = {MATERIALS.index(m): refine([_rgb(h_) for h_ in ramps[m]], REFINE) for m in MATERIALS}
+    shadow = bytes((*_rgb(t.roles[mode]["shadow"]), 90))
+    raw = bytearray()
+    for y in range(STRIP):
+        raw.append(0)
+        for x in range(w):
+            i = y * w + x
+            if lit.material[i] >= 0:
+                raw += bytes((*dithered(rgb[lit.material[i]], lit.value[i], x, y), 255))
+            # Shadows only on the bar: the ones on the desk are in the wallpaper.
+            elif shade.material[i] >= 0 and y >= BAR_TOP and BAR_IN <= x < w - BAR_IN:
+                raw += shadow
+            else:
+                raw += bytes(4)
+    return png(w, STRIP, bytes(raw), alpha=True)
+
+
+def draw(mode: str, seed: int, w: int, h: int, tokens_path: Path | None = None, bar: bool = False) -> bytes:
+    """`bar`: with the climbers that go over the desktop's bar (draw_strip)."""
     t = load(tokens_path) if tokens_path else load()
     rng = random.Random(f"{seed}")                     # same seed → same boards and vines, any mode
     c = Canvas(w, h)
     boards(c, rng)
     vines(c, rng)
+    if bar:
+        paint(c, _climbers(seed, w, h))
     return render(c, t.wallpaper[mode])
 
 

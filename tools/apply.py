@@ -18,13 +18,17 @@ only switches links and regenerates nothing but the wallpaper:
     clock24h       read by Quickshell straight from settings.json
     wallpaperSeed  which vines grow (wallpaper.py)
 
-Wallpapers are cached by (mode, seed, size) under ~/.cache/cozy-archive/, and
-the current one's path is written to ~/.cache/cozy-archive/wallpaper, which
-Quickshell watches.
+Wallpapers are cached by (mode, seed, size, art) under ~/.cache/cozy-archive/,
+and the current one's path is written to ~/.cache/cozy-archive/wallpaper, which
+Quickshell watches. "Art" is a fingerprint of the colors and the code that draws
+them, so a changed picture always has a new path, and the shell notices it.
+Beside each is a strip per screen size, bar-…png: the vines that climb over the
+bar (wallpaper.draw_strip, bar/Bar.qml).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -168,30 +172,50 @@ def write_qt6ct(mode: str) -> None:
         conf.write(f, space_around_delimiters=False)
 
 
-def screen_size() -> tuple[int, int]:
-    """The largest monitor, in pixels; 1920x1080 if Hyprland isn't reachable."""
+def screen_sizes() -> list[tuple[int, int]]:
+    """Every monitor, in layout pixels; 1920x1080 if Hyprland isn't reachable."""
     try:
         out = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True, timeout=3).stdout
         mons = json.loads(out)
-        w = max(int(m["width"] / m.get("scale", 1)) for m in mons)
-        h = max(int(m["height"] / m.get("scale", 1)) for m in mons)
-        return w, h
+        sizes = [(int(m["width"] / m.get("scale", 1)), int(m["height"] / m.get("scale", 1))) for m in mons]
+        # transform 1, 3, 5, 7: turned on its side
+        sizes = [(h, w) if m.get("transform", 0) % 2 else (w, h) for (w, h), m in zip(sizes, mons)]
+        return sizes or [(1920, 1080)]
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-        return 1920, 1080
+        return [(1920, 1080)]
+
+
+def art() -> str:
+    """Fingerprint of what the pictures are made from, besides mode, seed and size."""
+    t = tokens.load(HERE / "tokens.toml")
+    colors = json.dumps([[t.wallpaper[m], t.roles[m]["shadow"]] for m in tokens.MODES], sort_keys=True)
+    return hashlib.sha256((HERE / "wallpaper.py").read_bytes() + colors.encode()).hexdigest()[:8]
 
 
 def ensure_wallpaper(s: dict) -> Path:
-    w, h = screen_size()
-    lw, lh = math.ceil(w / PIXEL), math.ceil(h / PIXEL)
-    out = CACHE / "wallpapers" / f'{s["mode"]}-{s["wallpaperSeed"]}-{lw}x{lh}.png'
-    if not out.exists():
-        out.parent.mkdir(parents=True, exist_ok=True)
-        tmp = out.with_suffix(".tmp")
-        tmp.write_bytes(wallpaper.draw(s["mode"], s["wallpaperSeed"], lw, lh, HERE / "tokens.toml"))
-        tmp.replace(out)
+    mode, seed, toml, mark = s["mode"], s["wallpaperSeed"], HERE / "tokens.toml", art()
+    low = [(math.ceil(w / PIXEL), math.ceil(h / PIXEL)) for w, h in screen_sizes()]
+    # One desk, big enough for every monitor; a strip for each size of monitor.
+    lw, lh = max(w for w, _ in low), max(h for _, h in low)
+    out = CACHE / "wallpapers" / f"{mode}-{seed}-{lw}x{lh}-{mark}.png"
+    pictures = {out: lambda: wallpaper.draw(mode, seed, lw, lh, toml, bar=True)}
+    for w, h in set(low):
+        # Bar.qml builds this name from the desk's and its screen's size.
+        pictures[out.with_name(f"bar-{mode}-{seed}-{w}x{h}-{mark}.png")] = \
+            lambda w=w, h=h: wallpaper.draw_strip(mode, seed, w, h, toml)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    for path, make in pictures.items():
+        if not path.exists():
+            tmp = path.with_suffix(".tmp")
+            tmp.write_bytes(make())
+            tmp.replace(path)
     pointer = CACHE / "wallpaper"
     if not pointer.exists() or pointer.read_text() != str(out):
         pointer.write_text(str(out))
+    # Pictures from older colors or code, now that nothing points at them.
+    for old in out.parent.glob("*.png"):
+        if not old.stem.endswith(f"-{mark}"):
+            old.unlink(missing_ok=True)
     return out
 
 

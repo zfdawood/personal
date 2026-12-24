@@ -61,6 +61,11 @@ the horror, minus the clinical grey-and-red.
   busy, and frets when the battery is low or the network is down. It only
   repeats what the meters say. The art and the thresholds are in
   `quickshell/moth.js`, its colors in tokens.toml `[glyph]`.
+- **Vines on the bar.** Two climbers grow up the bare strips at the sides of
+  the desk and along the bar's top edge, hanging down only in the gaps beside
+  the clock, never over text. `wallpaper.py` draws them once into the desk and
+  once into a see-through strip that `Bar.qml` lays over the bar. "Grow new
+  vines" in the settings regrows them too.
 - **Workspaces as numerals**, with a solid bar under the active one; empty
   workspaces are faded.
 - **One settings menu** (SUPER+comma, or click the clock): day/night,

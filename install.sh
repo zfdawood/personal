@@ -26,7 +26,6 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$REPO/configs"
 DEST="${XDG_CONFIG_HOME:-$HOME/.config}"
 SHARE="${XDG_DATA_HOME:-$HOME/.local/share}/cozy-archive"
-CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/cozy-archive"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
 say() { printf '\033[38;2;201;123;61m::\033[0m %s\n' "$*"; }
@@ -497,7 +496,6 @@ if [[ "${1:-}" == "--colors-only" ]]; then
         say "Updated $rel"
     done < <(python3 "$REPO/tools/gen.py" --list)
     install_share
-    rm -rf "$CACHE/wallpapers"        # repaint with the new colors
     # The color picker saves through here, and keeps the menu's day/night.
     [[ -n "${COZY_KEEP_MODE:-}" ]] || sync_mode
     apply_settings

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import ".."
 
@@ -10,7 +11,17 @@ import ".."
 // Left: workspaces. Center: date and time. Right: captions (when on), then
 // cpu (in the trans flag's colors) / ram / vol meters, then the network and,
 // on a laptop, the battery. At the far right, the archive moth.
+// Vines from the desk climb over its top edge.
 Scope {
+    // The desk picture's path (apply.py). The vines' strip is beside it, named
+    // …/bar-<mode>-<seed>-<this screen's size>-<art>.png.
+    FileView {
+        id: desk
+        path: Settings.cacheDir + "/cozy-archive/wallpaper"
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -215,6 +226,24 @@ Scope {
                         GradientStop { position: 1.0; color: Theme.scanline }
                     }
                 }
+            }
+
+            // ── the vines, over the card ──
+            // The top rows of the desk's climbers (tools/wallpaper.py), at the
+            // desk's own 4×, so each stem carries on from the wallpaper. They
+            // hang only where the bar is always empty; wallpaper.py has the
+            // widths (BAR_LEFT…), so widen those if the bar gains a meter. An
+            // Image takes no clicks, so everything under it still works.
+            Image {
+                readonly property var parts:
+                    desk.text().trim().match(/^(.*\/)(\w+-\d+)-\d+x\d+-(\w+)\.png$/)
+                readonly property string size:
+                    Math.ceil(bar.screen.width / Theme.unit) + "x" + Math.ceil(bar.screen.height / Theme.unit)
+                source: parts ? "file://" + parts[1] + "bar-" + parts[2] + "-" + size + "-" + parts[3] + ".png" : ""
+                cache: false
+                smooth: false
+                width: implicitWidth * Theme.unit
+                height: implicitHeight * Theme.unit
             }
         }
     }
