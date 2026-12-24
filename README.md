@@ -126,9 +126,10 @@ the horror, minus the clinical grey-and-red.
   is exact. The dimmest text (comments, bright ANSI, line numbers) sits just
   above 4.5:1, so it fails at any alpha below 1 until those colors get darker.
 - **Each terminal on its own paper** (`[terminal_tint]`): SUPER+Return opens
-  kitty on the tint that the fewest open terminals have: parchment, papyrus,
-  blush, ash or manila. Each is a small OKLab push of the terminal background,
-  with an alpha a hair below the rest. A window keeps its tint across day/night
+  kitty on the tint that the fewest open terminals have: plain parchment,
+  or pastel mint, blush, sky or lilac (deep versions of the same hues at night).
+  Each pastel is an OKLab push of the terminal background, with an alpha a hair
+  below the rest. A window keeps its tint across day/night
   (`echo $COZY_TINT`). Every tint is contrast-checked over the desk; the
   see-through ones are lifted a step away from the text to pay for it.
 - **One login card** for the lock screen (SUPER+L, 10 minutes idle, before

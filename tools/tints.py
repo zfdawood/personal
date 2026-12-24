@@ -1,4 +1,4 @@
-"""Terminal tints: each kitty window's slightly different sheet of paper.
+"""Terminal tints: each kitty window's own sheet of paper, plain or pastel.
 
 A tint ([terminal_tint.<name>] in tokens.toml) is a nudge, not a color, so the
 same tint works by day and by night: push terminal.<mode>.background `chroma`

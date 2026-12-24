@@ -54,7 +54,7 @@ class Tint:
     alpha: float   # multiplies [structure] alpha
 
 
-# Each bound: (low, high). Tight on purpose: a tint is a hint, not a new palette.
+# Each bound: (low, high). Tight on purpose: a tint is a pastel at most, not a new palette.
 TINT_FIELDS = {"hue": (0.0, 360.0), "chroma": (0.0, 0.05), "lift": (-0.05, 0.05), "alpha": (0.5, 1.0)}
 TINT_NAME = re.compile(r"[a-z][a-z0-9_-]*")   # a file name and an environment value
 
